@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import Icon from './Icon'
 import { LINKS } from '../links'
+import { circularChange } from '../motion'
 
 const links = ['About', 'Experience', 'Skills', 'Projects', 'Certifications', 'Contact']
 const PALETTES = [
@@ -17,7 +18,24 @@ export default function Navbar({ themeMode, onCycleTheme, palette, onPalette }) 
   const [open, setOpen] = useState(false)
   const [pickerOpen, setPickerOpen] = useState(false)
   const [active, setActive] = useState('')
+  const [hovered, setHovered] = useState('')
+  const [pill, setPill] = useState(null)
   const pickerRef = useRef(null)
+  const linksRef = useRef(null)
+
+  // Sliding pill behind the nav links: follows the hovered link, else the section in view
+  const target = hovered || active
+  useEffect(() => {
+    const place = () => {
+      const el = target && linksRef.current?.querySelector(`a[href="#${target}"]`)
+      setPill((prev) => (el
+        ? { left: el.offsetLeft, width: el.offsetWidth, on: true }
+        : prev && { ...prev, on: false }))
+    }
+    place()
+    window.addEventListener('resize', place)
+    return () => window.removeEventListener('resize', place)
+  }, [target])
 
   // Highlight the link of the section in view
   useEffect(() => {
@@ -51,18 +69,24 @@ export default function Navbar({ themeMode, onCycleTheme, palette, onPalette }) 
   }, [pickerOpen])
 
   return (
-    <header className="nav" id="top">
+    <header className="nav">
       <div className="wrap">
         <a className="brand" href="#top" onClick={() => setOpen(false)}>
           <span>Rajat Goyal</span>
           <small>Portfolio ™</small>
         </a>
 
-        <nav className={`nav-links ${open ? 'open' : ''}`} aria-label="Main">
+        <nav className={`nav-links ${open ? 'open' : ''}`} aria-label="Main" ref={linksRef}
+             onMouseLeave={() => setHovered('')}>
+          {pill && (
+            <span className="nav-pill" aria-hidden="true"
+                  style={{ transform: `translateX(${pill.left}px)`, width: pill.width, opacity: pill.on ? 1 : 0 }} />
+          )}
           {links.map((link) => {
             const id = link.toLowerCase()
             return (
-              <a key={id} href={`#${id}`} className={active === id ? 'active' : ''} onClick={() => setOpen(false)}>
+              <a key={id} href={`#${id}`} className={active === id ? 'active' : ''}
+                 onMouseEnter={() => setHovered(id)} onClick={() => setOpen(false)}>
                 {link}
               </a>
             )
@@ -92,8 +116,9 @@ export default function Navbar({ themeMode, onCycleTheme, palette, onPalette }) 
                     type="button"
                     className={palette === key ? 'on' : ''}
                     onClick={() => {
-                      onPalette(key)
+                      const origin = pickerRef.current?.querySelector('.icon-btn')
                       setPickerOpen(false)
+                      circularChange(() => onPalette(key), origin)
                     }}
                   >
                     <span className="sw" style={{ '--sw': sw }} />
@@ -107,7 +132,7 @@ export default function Navbar({ themeMode, onCycleTheme, palette, onPalette }) 
           <button
             className="icon-btn"
             type="button"
-            onClick={onCycleTheme}
+            onClick={(e) => circularChange(onCycleTheme, e.currentTarget)}
             title={`Theme: ${themeMode} (click to change)`}
             aria-label={`Theme: ${themeMode}. Change theme`}
           >

@@ -1,4 +1,6 @@
 import { SHOWN } from '../work'
+import { orgFor } from '../brands'
+import { OrgLogo } from './Brand'
 
 const roles = [
   {
@@ -48,7 +50,7 @@ export default function Experience() {
         <p>From enterprise CRM support and client integrations to full-stack engineering.</p>
       </div>
 
-      <div className="card items-card reveal d1">
+      <div className="card items-card timeline reveal stagger">
         {roles.map((r) => (
           <article className="item" key={r.role + r.company}>
             <div className="date">
@@ -59,8 +61,13 @@ export default function Experience() {
               <div className="meta">
                 <span className={`badge ${r.status === 'Current' ? 'now' : ''}`}>{r.status}</span>
               </div>
-              <h3>{r.role}</h3>
-              <p className="org">{r.company}</p>
+              <div className="role-head">
+                <OrgLogo id={orgFor(r.company)} size="md" />
+                <div>
+                  <h3>{r.role}</h3>
+                  <p className="org">{r.company}</p>
+                </div>
+              </div>
               <p className="contrib">{live(r.detail)}</p>
               <div className="tags">
                 {r.tags.map((tag) => <span className="tag" key={tag}>{live(tag)}</span>)}

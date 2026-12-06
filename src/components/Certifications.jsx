@@ -1,5 +1,7 @@
 import Icon from './Icon'
 import { CREDENTIALS } from '../work'
+import { orgFor } from '../brands'
+import { OrgLogo } from './Brand'
 
 // "Sep 2024" -> ["2024", "Sep"], "2022" -> ["2022", ""]
 function splitDate(issued) {
@@ -34,10 +36,13 @@ export default function Certifications() {
         </p>
       </div>
 
-      <div className="certs reveal d1">
+      <div className="certs reveal stagger">
         {certifications.map((c) => (
           <article className="card cert" key={c.title}>
-            <span className="issuer">{c.issuer}</span>
+            <div className="cert-head">
+              <OrgLogo id={orgFor(c.issuer)} size="md" />
+              <span className="issuer">{c.issuer}</span>
+            </div>
             <h3>{c.title}</h3>
             <div className="cert-foot">
               <span>{[c.issued, c.note].filter(Boolean).join(' · ')}</span>
@@ -49,8 +54,11 @@ export default function Certifications() {
 
       {activities.length > 0 && (
         <>
-          <h3 className="sub-head reveal">Leadership &amp; activities</h3>
-          <div className="card items-card reveal d1">
+          <h3 className="sub-head reveal">
+            Leadership &amp; activities
+            <span className="sub-org"><OrgLogo id="cgc" size="sm" />at CGC Landran</span>
+          </h3>
+          <div className="card items-card timeline reveal stagger">
             {activities.map((a) => (
               <article className="item" key={a.title}>
                 <div className="date">

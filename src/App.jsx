@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { initMotion } from './motion'
 import Navbar from './components/Navbar'
 import Hero, { Marquee } from './components/Hero'
 import About from './components/About'
@@ -23,9 +24,11 @@ export default function App() {
   const [palette, setPalette] = useState(
     () => document.documentElement.dataset.palette || 'studio'
   )
-  const [progress, setProgress] = useState(0)
+  const progressRef = useRef(null)
 
-  useEffect(() => {
+  // Layout effects, so the attributes are on <html> before the browser paints:
+  // the circular theme transition (motion.js) snapshots the page right after this render.
+  useLayoutEffect(() => {
     const root = document.documentElement
     const resolve = () => {
       const dark = themeMode === 'dark' || (themeMode === 'system' && darkMq.matches)
@@ -38,15 +41,16 @@ export default function App() {
     return () => darkMq.removeEventListener('change', resolve)
   }, [themeMode])
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     document.documentElement.dataset.palette = palette
     save('portfolio-palette', palette)
   }, [palette])
 
+  // Scroll progress bar: written straight to the element, no React re-render per scroll event
   useEffect(() => {
     const update = () => {
       const max = document.documentElement.scrollHeight - window.innerHeight
-      setProgress(max > 0 ? window.scrollY / max : 0)
+      if (progressRef.current) progressRef.current.style.transform = `scaleX(${max > 0 ? window.scrollY / max : 0})`
     }
     update()
     window.addEventListener('scroll', update, { passive: true })
@@ -70,16 +74,26 @@ export default function App() {
       },
       { threshold: 0.12, rootMargin: '0px 0px -40px 0px' }
     )
-    document.querySelectorAll('.reveal').forEach((el) => observer.observe(el))
+    document.querySelectorAll('.reveal').forEach((el) => {
+      // .stagger: children come in one after another
+      if (el.classList.contains('stagger')) {
+        Array.from(el.children).forEach((child, i) => child.style.setProperty('--i', Math.min(i, 10)))
+      }
+      observer.observe(el)
+    })
     return () => observer.disconnect()
   }, [])
+
+  useEffect(() => initMotion(), [])
 
   const cycleTheme = () =>
     setThemeMode((cur) => THEME_ORDER[(THEME_ORDER.indexOf(cur) + 1) % THEME_ORDER.length])
 
   return (
     <>
-      <div className="scroll-progress" style={{ transform: `scaleX(${progress})` }} aria-hidden="true" />
+      {/* "Back to top" target: the sticky header can't be one, it is always in view */}
+      <div id="top" aria-hidden="true" />
+      <div className="scroll-progress" ref={progressRef} aria-hidden="true" />
       <Navbar themeMode={themeMode} onCycleTheme={cycleTheme} palette={palette} onPalette={setPalette} />
       <main>
         <div className="wrap">
@@ -97,7 +111,7 @@ export default function App() {
       </main>
       <footer className="footer">
         <div className="wrap">
-          <div className="big">
+          <div className="big reveal">
             Rajat Goyal <span className="script">thanks!</span>
           </div>
           <div className="row">

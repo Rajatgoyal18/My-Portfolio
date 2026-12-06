@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { TOOL_TAGS, WORK } from '../work'
+import { glyphFor } from '../brands'
+import { Glyph } from './Brand'
 
 // Each skill lists where it was actually used; the ranking is that count plus
 // the work tickets tagged with it (src/work.js). No self-ratings.
@@ -108,8 +110,8 @@ export default function Skills() {
           </div>
           <ol className="skills" key={group}>
             {list.map((r, i) => (
-              <li key={r.name}>
-                <span className="name">{r.name}</span>
+              <li key={r.name} style={{ '--i': i }}>
+                <span className="name"><Glyph name={glyphFor(r.name)} />{r.name}</span>
                 <span className="count">{r.count}</span>
                 <span className="used">
                   {[...r.places, r.tickets ? `${r.tickets} tickets at work` : null].filter(Boolean).join(' · ')}
@@ -127,7 +129,7 @@ export default function Skills() {
             <div className="panel-title">By domain</div>
             <p className="panel-sub">The wider kit, grouped by the kind of work.</p>
           </div>
-          <div className="domains">
+          <div className="domains reveal stagger">
             {worked.length > 0 && (
               <div className="domain">
                 <span className="kicker">From the ticket log</span>

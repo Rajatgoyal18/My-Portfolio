@@ -1,4 +1,6 @@
 import { FIGURES, SHOWN, WORK } from '../work'
+import { Glyph, OrgLogo } from './Brand'
+import { Num } from './CountUp'
 
 const highlights = [
   {
@@ -12,6 +14,7 @@ const highlights = [
       </>
     ),
     tags: ['Oracle Siebel CRM', 'Incident resolution', 'Integrations'],
+    marks: [['org', 'cubastion']],
   },
   {
     stat: '2',
@@ -24,6 +27,7 @@ const highlights = [
       </>
     ),
     tags: ['B.Tech CSE', 'IIT Madras', 'Data science'],
+    marks: [['org', 'cec'], ['org', 'iitm']],
   },
   {
     stat: `${SHOWN.projects}+`,
@@ -36,6 +40,7 @@ const highlights = [
       </>
     ),
     tags: ['Vue / React', 'Flask', 'Power BI'],
+    marks: [['glyph', 'vue'], ['glyph', 'react'], ['glyph', 'flask'], ['glyph', 'powerbi']],
   },
   {
     stat: `${SHOWN.problems}+`,
@@ -48,6 +53,7 @@ const highlights = [
       </>
     ),
     tags: ['C++', 'DSA', 'Codeforces'],
+    marks: [['glyph', 'cplusplus'], ['glyph', 'leetcode'], ['glyph', 'codeforces']],
   },
 ]
 
@@ -74,10 +80,17 @@ export default function About() {
         <div className="highlights">
           {highlights.map((h, i) => (
             <article className={`card hl reveal d${i % 2}`} key={h.title}>
-              <span className="idx">
-                {String(i + 1).padStart(2, '0')} / {String(highlights.length).padStart(2, '0')}
-              </span>
-              <div className="stat">{h.stat}</div>
+              <div className="hl-top">
+                <span className="idx">
+                  {String(i + 1).padStart(2, '0')} / {String(highlights.length).padStart(2, '0')}
+                </span>
+                <span className="hl-marks">
+                  {h.marks.map(([kind, id]) => (kind === 'org'
+                    ? <OrgLogo key={id} id={id} size="md" />
+                    : <Glyph key={id} name={id} />))}
+                </span>
+              </div>
+              <div className="stat"><Num value={h.stat} /></div>
               <div className="stat-label">{h.label}</div>
               <h3>{h.title}</h3>
               <p>{h.body}</p>
@@ -92,14 +105,14 @@ export default function About() {
       <section className="overview reveal" id="overview" aria-labelledby="overview-title">
         <div className="overview-head">
           <span className="kicker" id="overview-title">Work overview</span>
-          <span className="muted">
-            Cubastion Consulting · {monthName(WORK.first_month)} – {monthName(WORK.last_month)}
+          <span className="muted overview-org">
+            <OrgLogo id="cubastion" size="xs" />Cubastion Consulting · {monthName(WORK.first_month)} – {monthName(WORK.last_month)}
           </span>
         </div>
-        <div className="figures">
+        <div className="figures reveal stagger">
           {FIGURES.map(([n, bold, rest]) => (
             <div className="figure" key={bold}>
-              <div className="n">{n}</div>
+              <div className="n"><Num value={n} /></div>
               <div className="l"><b>{bold}</b> {rest}</div>
             </div>
           ))}

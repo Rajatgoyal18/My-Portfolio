@@ -18,7 +18,9 @@ Built with React 18 and Vite. Everything is static: no backend and no API calls.
 - **Certifications:** certifications and leadership activities, each verified one linking to the issuer (Credly, HackerRank, DevTown).
 - **Projects:** filterable cards. A project with a live demo shows a *Live* badge and links to both the demo and the code.
 - **Contact:** copy-to-clipboard email and all profile links in one list.
-- **Polish:** responsive down to 320px, keyboard focus styles, `prefers-reduced-motion` respected.
+- **Logos:** company, college and issuer logos on white chips, plus one-colour tech marks that take their brand colour on hover. All self-hosted in `public/logos`.
+- **Motion:** staggered hero entrance, circular theme/palette transition (View Transitions API), cursor spotlight on cards, tilting hero tiles, magnetic buttons, a sliding nav pill, scroll-filled timelines, a marquee that follows scroll speed and direction, handwriting reveals and count-ups. Pointer and scroll effects live in `src/motion.js`.
+- **Polish:** responsive down to 320px, keyboard focus styles. With `prefers-reduced-motion` all motion is off and content shows immediately.
 - **Link previews:** Open Graph and Twitter cards for LinkedIn, WhatsApp and X.
 
 ## Getting started
@@ -48,6 +50,7 @@ No environment variables are needed.
 | Projects, including live demo URLs          | `projects` in `src/components/Projects.jsx` (`live: ''`) |
 | Skills and where they were used             | `src/components/Skills.jsx`            |
 | Roles and timeline                          | `src/components/Experience.jsx`        |
+| Logos and brand marks                       | `src/brands.js` + files in `public/logos` |
 | Colours, type and layout                    | `src/styles.css`                       |
 | Resume                                      | replace `public/Resume-rajat.pdf`      |
 | Link preview image                          | replace `public/og.png` (1200 × 630)   |
@@ -59,12 +62,15 @@ No environment variables are needed.
 ├── public/
 │   ├── Resume-rajat.pdf
 │   ├── favicon.svg
+│   ├── logos/            organisation logos; si/ = Simple Icons, glyph/ = drawn marks
 │   └── og.png            link preview image
 └── src/
     ├── main.jsx
     ├── App.jsx           theme and palette state, scroll progress, reveal-on-scroll
     ├── links.js          every outside link
     ├── work.js           work numbers, ticket tags, certifications
+    ├── brands.js         logo and brand-mark registry
+    ├── motion.js         pointer, scroll and theme-transition effects
     ├── styles.css        design tokens (palettes) and all styles
     └── components/
         ├── Navbar.jsx    nav, palette picker, theme toggle, mobile menu
@@ -75,12 +81,14 @@ No environment variables are needed.
         ├── Projects.jsx
         ├── Certifications.jsx
         ├── Contact.jsx
+        ├── Brand.jsx     OrgLogo (white chip) and Glyph (one-colour mark)
+        ├── CountUp.jsx   animated numbers
         └── Icon.jsx      inline SVG icons
 ```
 
 ## Tech
 
-React 18 · Vite 6 · plain CSS with custom properties · ESLint. Fonts: Inter, Inter Tight, Instrument Serif and Caveat (Google Fonts). No UI or animation libraries.
+React 18 · Vite 6 · plain CSS with custom properties · ESLint. Fonts: Inter, Inter Tight, Instrument Serif and Caveat (Google Fonts). No UI or animation libraries. Tech marks from [Simple Icons](https://simpleicons.org) (CC0); other logos belong to their owners.
 
 ## Contact
 

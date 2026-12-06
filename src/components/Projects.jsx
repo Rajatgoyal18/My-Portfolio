@@ -1,5 +1,10 @@
 import { useState } from 'react'
 import Icon from './Icon'
+import { Glyph } from './Brand'
+import { glyphFor } from '../brands'
+
+// Brand marks for the stack line, in order, without repeats
+const marksFor = (stack) => [...new Set(stack.split(' · ').map(glyphFor).filter(Boolean))]
 
 const projects = [
   {
@@ -118,6 +123,9 @@ export default function Projects() {
           <article className="card project" key={p.title} style={{ animationDelay: `${i * 0.06}s` }}>
             <div className="top">
               <span className="idx">{String(i + 1).padStart(2, '0')}</span>
+              <span className="stack-marks">
+                {marksFor(p.stack).map((m) => <Glyph key={m} name={m} />)}
+              </span>
               <span className="badge">{p.live ? <><span className="live-dot" />Live</> : p.kind}</span>
             </div>
             <h3>

@@ -173,7 +173,7 @@
 .sw-studio { --sw: conic-gradient(#e35342 0 40%, #f2e3cf 0 70%, #141312 0); }
 
 /* fallbacks for palettes that don't define the studio extras */
-:root { --paper-line: color-mix(in srgb, var(--text) 7%, transparent); --ink: var(--text); --on-ink: var(--bg);
+:root { --strong: var(--text); --ease-out: cubic-bezier(.16, 1, .3, 1); --ease-spring: cubic-bezier(.34, 1.56, .64, 1); --paper-line: color-mix(in srgb, var(--text) 7%, transparent); --ink: var(--text); --on-ink: var(--bg);
         --display: "Inter Tight", "Inter", system-ui, sans-serif;
         --serif: "Instrument Serif", Georgia, serif; --hand: "Caveat", "Segoe Script", cursive; }
 
@@ -185,13 +185,7 @@ body {
   font: 15px/1.6 "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
   -webkit-font-smoothing: antialiased;
   background-color: var(--bg);
-  background-image:
-    linear-gradient(var(--paper-line) 1px, transparent 1px),
-    linear-gradient(90deg, var(--paper-line) 1px, transparent 1px),
-    radial-gradient(40vmax 30vmax at 15% 0%, var(--blob-1), transparent 70%),
-    radial-gradient(36vmax 28vmax at 90% 0%, var(--blob-2), transparent 70%);
-  background-size: 32px 32px, 32px 32px, auto, auto;
-  background-attachment: fixed;
+  /* the layered background (aurora, grid, grain) lives in the "background" block at the end */
 }
 a { color: var(--accent); text-decoration: none; }
 h1, h2, h3, h4 { margin: 0; }
@@ -223,17 +217,17 @@ svg.i { width: 18px; height: 18px; flex: none; }
 @keyframes grow-x { from { transform: scaleX(0); } }
 @keyframes marquee { to { transform: translateX(-50%); } }
 @keyframes pulse { 0%, 100% { box-shadow: 0 0 0 0 var(--accent-soft); } 50% { box-shadow: 0 0 0 6px var(--accent-soft); } }
-@keyframes word-in { from { opacity: 0; transform: translateY(.4em) rotate(-4deg); } }
-.rise { animation: rise .7s cubic-bezier(.2, .7, .2, 1) both; }
-.rise-2 { animation-delay: .08s; } .rise-3 { animation-delay: .16s; } .rise-4 { animation-delay: .24s; }
+.rise { animation: rise .8s var(--ease-out) backwards; }
+.rise-2 { animation-delay: .08s; } .rise-3 { animation-delay: .42s; } .rise-4 { animation-delay: .5s; }
+.rise-5 { animation-delay: .58s; } .rise-6 { animation-delay: .66s; }
 /* scroll reveal: App adds .is-revealed when the element enters the viewport */
 .reveal { opacity: 0; }
-.reveal.is-revealed { animation: rise .7s cubic-bezier(.2, .7, .2, 1) both; }
+.reveal.is-revealed { opacity: 1; animation: rise .8s var(--ease-out) backwards; }
 .reveal.d1 { animation-delay: .08s; } .reveal.d2 { animation-delay: .16s; } .reveal.d3 { animation-delay: .24s; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
   html { scroll-behavior: auto; }
-  .reveal { opacity: 1; }
+  .reveal, .reveal.stagger > * { opacity: 1; }
 }
 
 .card {
@@ -264,7 +258,7 @@ svg.i { width: 18px; height: 18px; flex: none; }
 .btn { display: inline-flex; align-items: center; gap: 10px; border: 1px solid transparent; background: var(--accent);
        color: var(--on-accent); border-radius: 999px; padding: 12px 22px; font: inherit; font-weight: 600; font-size: .92rem;
        cursor: pointer; white-space: nowrap; transition: transform .2s, box-shadow .2s, background .2s; }
-.btn:hover { transform: translateY(-2px); box-shadow: var(--glow-strong); }
+.btn:hover { transform: translate(var(--bx, 0px), calc(var(--by, 0px) - 2px)); box-shadow: var(--glow-strong); }
 .btn.ghost { background: none; color: var(--text); border-color: var(--border); }
 .btn.ghost:hover { background: var(--surface-2); box-shadow: none; }
 .btn.ink { background: var(--ink); color: var(--on-ink); }
@@ -303,10 +297,12 @@ main { padding: 48px 0 0; }
 .section-head p { color: var(--muted); max-width: 46ch; }
 
 /* ---------- hero ---------- */
-.hero { display: grid; grid-template-columns: 1.25fr 1fr; gap: 48px; align-items: end; padding: 24px 0 64px; }
+.hero { display: grid; grid-template-columns: 1.25fr 1fr; gap: 48px; align-items: start; padding: 24px 0 64px; }
+/* tiles start level with the headline (kicker height + headline margin) */
+.hero .collage { margin-top: 44px; }
 .hero .display { font-size: clamp(2.8rem, 7.4vw, 6.6rem); margin-top: 22px; }
 .hero .display .serif { font-size: 1.02em; }
-.hero .rotator { display: inline-block; line-height: 1; animation: word-in .5s cubic-bezier(.2, .7, .2, 1) both; }
+.hero .rotator { display: inline-block; line-height: 1; }
 .hero .who { margin-top: 28px; display: flex; flex-wrap: wrap; gap: 8px 22px; color: var(--muted); font-size: .95rem; }
 .hero .who b { color: var(--text); font-weight: 600; }
 .hero .bio { margin-top: 18px; max-width: 54ch; color: var(--muted); font-size: 1.02rem; }
@@ -317,17 +313,18 @@ main { padding: 48px 0 0; }
 .tile { border-radius: var(--radius); padding: 20px; display: flex; flex-direction: column; justify-content: space-between;
         gap: 10px; color: inherit; position: relative; overflow: hidden; background: var(--surface);
         border: 1px solid var(--border); transition: transform .25s, border-color .25s; }
-a.tile:hover { transform: translateY(-3px); border-color: var(--accent); }
+a.tile:hover { border-color: var(--accent); }
 .tile .n { font: 300 2.8rem/1 var(--display); letter-spacing: -.04em; }
 .tile .l { font-size: .82rem; color: var(--muted); font-weight: 500; }
 .tile.big { grid-row: span 2; background: var(--accent); color: var(--on-accent); border-color: transparent;
             container-type: inline-size; }
 /* sized from the tile's own width (cqi), so "225+" always fits; top margin leaves room for the scribble */
 .tile.big .n { font-size: clamp(3rem, 34cqi, 7rem); margin-top: 22px; white-space: nowrap; }
+.tile.big .big-head { display: flex; flex-direction: column; gap: 10px; }
 .tile.big .l { color: color-mix(in srgb, var(--on-accent) 82%, transparent); font-size: .9rem; }
 .tile.big .scribble { position: absolute; right: 16px; top: 14px; font: 700 1.5rem/1 var(--hand); transform: rotate(-6deg);
                       color: color-mix(in srgb, var(--on-accent) 85%, transparent); }
-.tile.ink { background: var(--ink); color: var(--on-ink); border-color: transparent; grid-column: span 2; }
+.tile.ink { background: var(--ink); color: var(--on-ink); border-color: transparent; grid-column: span 2; --strong: var(--on-ink); }
 .tile.ink .l { color: color-mix(in srgb, var(--on-ink) 72%, transparent); }
 .tile.ink .role { font: 300 1.7rem/1.05 var(--display); text-transform: uppercase; letter-spacing: -.02em; }
 .tile .n.accent { color: var(--accent); }
@@ -354,7 +351,7 @@ a.tile:hover { transform: translateY(-3px); border-color: var(--accent); }
 .hl h3 { font-size: 1.15rem; margin-top: 10px; }
 .hl p { color: var(--muted); font-size: .95rem; max-width: 56ch; }
 .hl p strong { color: var(--text); font-weight: 600; }
-.hl:nth-child(4n+1) { background: var(--ink); color: var(--on-ink); border-color: transparent; }
+.hl:nth-child(4n+1) { background: var(--ink); color: var(--on-ink); border-color: transparent; --strong: var(--on-ink); }
 .hl:nth-child(4n+1) p, .hl:nth-child(4n+1) .idx { color: color-mix(in srgb, var(--on-ink) 70%, transparent); }
 .hl:nth-child(4n+1) p strong { color: var(--on-ink); }
 .hl:nth-child(4n+1) .tag { color: color-mix(in srgb, var(--on-ink) 80%, transparent); border-color: color-mix(in srgb, var(--on-ink) 25%, transparent); }
@@ -413,7 +410,7 @@ a.tile:hover { transform: translateY(-3px); border-color: var(--accent); }
 /* ---------- projects ---------- */
 .projects { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
 .project { padding: 28px; color: inherit; display: flex; flex-direction: column; gap: 12px; min-height: 360px;
-           transition: transform .25s, border-color .25s; animation: rise .5s cubic-bezier(.2, .7, .2, 1) both; }
+           transition: transform .25s, border-color .25s; animation: rise .55s var(--ease-out) backwards; }
 .project:hover { transform: translateY(-3px); border-color: var(--accent); }
 .project .top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
 .project .idx { font: 600 .72rem/1 "Inter", sans-serif; letter-spacing: .16em; color: var(--faint); }
@@ -427,7 +424,7 @@ a.tile:hover { transform: translateY(-3px); border-color: var(--accent); }
 .project .meta .mono { font-size: .74rem; }
 .project .meta svg.i { color: var(--text); transition: transform .2s, color .2s; }
 .project:hover .meta svg.i { transform: translateX(3px); color: var(--accent); }
-.project:nth-child(5n+1) { background: var(--ink); color: var(--on-ink); border-color: transparent; }
+.project:nth-child(5n+1) { background: var(--ink); color: var(--on-ink); border-color: transparent; --strong: var(--on-ink); }
 .project:nth-child(5n+1) p, .project:nth-child(5n+1) .idx, .project:nth-child(5n+1) .meta { color: color-mix(in srgb, var(--on-ink) 70%, transparent); }
 .project:nth-child(5n+1) .meta { border-color: color-mix(in srgb, var(--on-ink) 18%, transparent); }
 .project:nth-child(5n+1) .meta svg.i { color: var(--on-ink); }
@@ -447,8 +444,10 @@ a.tile:hover { transform: translateY(-3px); border-color: var(--accent); }
 .links a strong { display: block; font: 300 1.7rem/1 var(--display); text-transform: uppercase; letter-spacing: -.02em; }
 .links a small { color: var(--muted); font-size: .84rem; }
 .links a:hover { color: var(--accent); padding-left: 12px; }
-.links a svg.i { transition: transform .2s; }
-.links a:hover svg.i { transform: translateX(4px); }
+.links a > svg.i { transition: transform .2s; }
+.links a:hover > svg.i { transform: translateX(4px); }
+.links a .mark { display: grid; place-items: center start; font-size: 22px; color: var(--muted); }
+.links a .mark svg.i { width: 22px; height: 22px; }
 
 /* ---------- footer ---------- */
 .footer { border-top: 1px solid var(--border); padding: 56px 0 28px; color: var(--muted); font-size: .86rem; }
@@ -535,3 +534,241 @@ a.tile:hover { transform: translateY(-3px); border-color: var(--accent); }
                  margin-bottom: 14px; font-size: .86rem; }
 .overview .figures { margin-bottom: 0; }
 @media (max-width: 640px) { .overview { margin-bottom: 80px; } }
+
+/* ---------- brand marks (src/brands.js, public/logos) ----------
+   .glyph: one-colour mark via CSS mask; follows the text colour, brand colour on hover.
+   .org-logo: full-colour logo on a white "app icon" chip, identical on every palette. */
+.glyph { display: inline-block; flex: none; width: 1em; height: 1em; background: currentColor; font-style: normal;
+         -webkit-mask: var(--mark) center / contain no-repeat; mask: var(--mark) center / contain no-repeat;
+         transition: background-color .2s; }
+.org-logo { --s: 40px; flex: none; display: inline-grid; place-items: center; width: var(--s); height: var(--s);
+            border-radius: calc(var(--s) * .28); background: #fff; overflow: hidden; vertical-align: middle;
+            box-shadow: 0 0 0 1px rgba(20, 20, 30, .09), 0 1px 3px rgba(20, 20, 30, .08); }
+.org-logo.xs { --s: 22px; } .org-logo.sm { --s: 30px; } .org-logo.md { --s: 40px; } .org-logo.lg { --s: 52px; }
+.org-logo img { width: 76%; height: 76%; object-fit: contain; }
+.org-logo.wide img { width: 84%; }
+.org-logo .glyph.on-chip { width: 64%; height: 64%; background: var(--brand); }
+
+/* hero: where I've studied and worked */
+.trust { margin-top: 34px; padding-top: 20px; border-top: 1px dashed var(--border);
+         display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+.trust-label { font-size: .68rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--faint); }
+.trust ul { list-style: none; display: flex; flex-wrap: wrap; gap: 10px 20px; }
+.trust li { display: inline-flex; align-items: center; gap: 9px; font-size: .88rem; font-weight: 500; color: var(--muted);
+            transition: color .2s; }
+@media (hover: hover) {
+  .trust .org-logo { filter: grayscale(1); opacity: .8; transition: filter .25s, opacity .25s, transform .25s; }
+  .trust li:hover { color: var(--text); }
+  .trust li:hover .org-logo { filter: none; opacity: 1; transform: translateY(-2px); }
+}
+
+/* hero tiles */
+.tile-marks { display: flex; align-items: center; gap: 9px; font-size: 18px; color: var(--faint); }
+.tile.ink .tile-marks { color: inherit; }
+a.tile:hover .glyph { background: var(--brand); }
+.marquee .glyph { font-size: .62em; margin-right: -12px; color: var(--muted); }
+
+/* about cards */
+.hl-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 40px; }
+.hl-marks { display: flex; align-items: center; gap: 10px; font-size: 22px; color: var(--faint); }
+.hl:hover .glyph { background: var(--brand); }
+.overview-org { display: inline-flex; align-items: center; gap: 8px; }
+
+/* experience */
+.item .role-head { display: flex; align-items: center; gap: 16px; }
+.item .role-head .org { margin-top: 2px; }
+
+/* certifications */
+.cert-head { display: flex; align-items: center; gap: 12px; }
+.sub-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
+.sub-org { display: inline-flex; align-items: center; gap: 8px; font: 500 .82rem/1 "Inter", sans-serif;
+           text-transform: none; letter-spacing: 0; color: var(--muted); }
+
+/* skills and projects */
+.skills .name { display: inline-flex; align-items: center; gap: 10px; }
+.skills .name .glyph { font-size: 16px; color: var(--faint); }
+.skills li:hover .glyph { background: var(--brand); }
+.project .stack-marks { display: flex; align-items: center; gap: 10px; margin-left: auto; font-size: 17px; color: var(--faint); }
+.project:hover .glyph { background: var(--brand); }
+.links a:hover .glyph { background: var(--brand); }
+
+/* ======================================================================
+   Motion layer. JS side: src/motion.js (pointer, marquee, timelines) and
+   the .reveal observer in App.jsx. All of it is off under reduced motion.
+   ====================================================================== */
+@keyframes blur-rise { from { opacity: 0; transform: translateY(.38em); filter: blur(12px); } }
+@keyframes letter-in { from { opacity: 0; transform: translateY(.55em) rotate(14deg) scale(.6); filter: blur(5px); } }
+@keyframes tile-in { from { opacity: 0; transform: translateY(28px) scale(.95); } }
+@keyframes chip-in { from { opacity: 0; transform: translateY(10px) scale(.8); } }
+/* handwriting: script words are uncovered left to right, as if written */
+@keyframes write { from { clip-path: inset(-40% 100% -50% -10%); } to { clip-path: inset(-40% -10% -50% -10%); } }
+
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden;
+           clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.count-up { font-variant-numeric: tabular-nums; }
+
+/* hero entrance: words blur in one by one, then the details, then the tiles */
+.hero-title .w { display: inline-block; animation: blur-rise 1s var(--ease-out) backwards;
+                 animation-delay: calc(.08s + var(--i, 0) * .09s); }
+.hero .rotator .ch { display: inline-block; animation: letter-in .7s var(--ease-spring) backwards;
+                     animation-delay: calc(var(--c) * 45ms); }
+.collage .tile { animation: tile-in .9s var(--ease-out) backwards; animation-delay: calc(.3s + var(--i, 0) * .12s); }
+.trust li { animation: chip-in .6s var(--ease-spring) backwards; animation-delay: calc(.74s + var(--i, 0) * .07s); }
+.tile.big .scribble { animation: write 1.2s 1.5s cubic-bezier(.6, 0, .25, 1) backwards; }
+.reveal.is-revealed .display .script, .footer .big.is-revealed .script {
+  animation: write 1.1s .35s cubic-bezier(.6, 0, .25, 1) backwards; }
+
+/* hero tiles tilt toward the cursor (--tx/--ty from motion.js) */
+.collage .tile { transform: perspective(900px) rotateX(var(--tx, 0deg)) rotateY(var(--ty, 0deg));
+                 transition: transform .6s var(--ease-out), border-color .25s; }
+.collage a.tile:hover { transform: perspective(900px) rotateX(var(--tx, 0deg)) rotateY(var(--ty, 0deg)) translateY(-4px);
+                        transition-duration: .15s, .25s; }
+
+/* staggered reveal: children of .reveal.stagger come in one after another (--i set in App.jsx) */
+.reveal.stagger, .reveal.stagger.is-revealed { opacity: 1; animation: none; }
+.reveal.stagger > * { opacity: 0; }
+.reveal.stagger.is-revealed > * { opacity: 1; animation: rise .8s var(--ease-out) backwards;
+                                  animation-delay: calc(var(--i, 0) * 70ms); }
+
+/* cursor spotlight: a soft glow inside the card and a lit border near the pointer */
+.tile, .hl, .project, .cert, .panel { --spot: color-mix(in srgb, var(--accent) 13%, transparent); position: relative; isolation: isolate; }
+.tile.big { --spot: rgba(255, 255, 255, .22); }
+.tile.ink, .hl:nth-child(4n+1), .project:nth-child(5n+1) { --spot: color-mix(in srgb, var(--accent) 28%, transparent); }
+:is(.tile, .hl, .project, .cert, .panel)::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
+  background: radial-gradient(380px circle at var(--mx, 50%) var(--my, 50%), var(--spot), transparent 60%);
+  opacity: 0; transition: opacity .35s; }
+:is(.tile, .hl, .project, .cert, .panel)::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
+  background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 50%), var(--accent), transparent 70%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  opacity: 0; transition: opacity .35s; }
+.tile.big::before { background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, .7), transparent 70%); }
+@media (hover: hover) {
+  :is(.tile, .hl, .project, .cert, .panel):hover::after,
+  :is(.tile, .hl, .project, .cert, .panel):hover::before { opacity: 1; }
+}
+
+/* buttons: pulled toward the cursor (--bx/--by), light sweeps across on hover */
+.btn { position: relative; overflow: hidden; isolation: isolate; transform: translate(var(--bx, 0px), var(--by, 0px));
+       transition: transform .35s var(--ease-out), box-shadow .2s, background .2s; }
+.btn::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, .32) 50%, transparent 70%);
+  transform: translateX(-110%); }
+.btn:hover::after { transform: translateX(110%); transition: transform .8s var(--ease-out); }
+.btn.ghost::after { background: linear-gradient(115deg, transparent 30%, var(--accent-soft) 50%, transparent 70%); }
+.btn:active { transform: translate(var(--bx, 0px), var(--by, 0px)) scale(.97); }
+
+/* nav: one pill slides between links */
+.nav-links { position: relative; isolation: isolate; }
+.nav-pill { position: absolute; left: 0; top: 0; bottom: 0; z-index: -1; border-radius: 999px; background: var(--surface-2);
+            pointer-events: none; transition: transform .5s var(--ease-out), width .5s var(--ease-out), opacity .3s; }
+@media (min-width: 981px) { .nav-links a.active { background: none; } }
+@media (max-width: 980px) { .nav-pill { display: none; } }
+
+/* marquee leans into the scroll (--skew from motion.js) */
+.marquee .group { transform: skewX(var(--skew, 0deg)); }
+
+/* timelines: rail fills with scroll (--p), entries light up as it passes */
+.timeline { --p: 0; position: relative; }
+.timeline::before, .timeline::after { content: ""; position: absolute; left: 150px; top: 34px; bottom: 34px; width: 1px;
+                                      background: var(--border); pointer-events: none; }
+.timeline::after { width: 2px; margin-left: -.5px; background: linear-gradient(var(--accent), color-mix(in srgb, var(--accent) 40%, transparent));
+                   transform-origin: top; transform: scaleY(var(--p)); }
+.timeline .item { position: relative; }
+.timeline .item::before { content: ""; position: absolute; left: 122px; top: 38px; width: 11px; height: 11px; margin-left: -5.5px;
+  border-radius: 50%; background: var(--surface-solid); border: 2px solid var(--border); z-index: 1;
+  transition: border-color .4s, background .4s, box-shadow .4s, transform .4s var(--ease-spring); }
+.timeline .item.lit::before { border-color: var(--accent); background: var(--accent); box-shadow: 0 0 0 5px var(--accent-soft); transform: scale(1.1); }
+.timeline .item .date b { transition: color .5s; }
+.timeline .item.lit .date b { color: var(--accent); }
+@media (max-width: 640px) { .timeline::before, .timeline::after, .timeline .item::before { display: none; } }
+
+/* skills: rows cascade in whenever the filter changes */
+.skills li { animation: rise .5s var(--ease-out) backwards; animation-delay: calc(var(--i, 0) * 45ms); }
+
+/* logos and marks react to their card */
+.org-logo { transition: transform .45s var(--ease-spring), box-shadow .3s; }
+:is(.cert, .item, .hl, .tile):hover .org-logo { transform: rotate(-6deg) scale(1.08);
+  box-shadow: 0 0 0 1px rgba(20, 20, 30, .09), 0 8px 18px -6px rgba(20, 20, 30, .35); }
+.glyph { transition: background-color .25s, transform .45s var(--ease-spring); }
+:is(.skills li, .links a, .tile, .hl, .project):hover .glyph { transform: scale(1.18) rotate(-6deg); }
+.hl-marks .glyph:nth-child(2), .tile-marks .glyph:nth-child(2), .stack-marks .glyph:nth-child(2) { transition-delay: 0s, 40ms; }
+.hl-marks .glyph:nth-child(3), .tile-marks .glyph:nth-child(3), .stack-marks .glyph:nth-child(3) { transition-delay: 0s, 80ms; }
+.hl-marks .glyph:nth-child(4), .stack-marks .glyph:nth-child(4) { transition-delay: 0s, 120ms; }
+
+/* theme / palette change: circle reveal (motion.js), so skip the default cross-fade */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+
+@media (prefers-reduced-motion: reduce) {
+  .collage .tile, .collage a.tile:hover, .btn, .btn:hover { transform: none; }
+  :is(.tile, .hl, .project, .cert, .panel)::before { display: none; }
+}
+
+/* ---------- hero tiles: each block enters its own way ---------- */
+@keyframes in-left { from { opacity: 0; transform: translateX(-56px) rotate(-3deg); } }
+@keyframes in-right { from { opacity: 0; transform: translateX(56px) rotate(3deg); } }
+@keyframes in-flip { from { opacity: 0; transform: perspective(700px) rotateX(55deg) translateY(-24px); } }
+@keyframes in-wipe { from { opacity: 0; clip-path: inset(0 100% 0 0 round 22px); transform: translateY(18px); }
+                     to { clip-path: inset(0 0 0 0 round 22px); } }
+@keyframes pop { from { opacity: 0; transform: scale(.4) rotate(-20deg); } }
+.collage .tile:nth-child(1) { animation-name: in-left; }
+.collage .tile:nth-child(2) { animation-name: in-flip; transform-origin: 50% 0; }
+.collage .tile:nth-child(3) { animation-name: in-right; }
+.collage .tile:nth-child(4) { animation-name: in-wipe; animation-duration: 1.1s; }
+/* the marks on each tile pop in once the tile has landed */
+.collage .tile-marks > * { animation: pop .6s var(--ease-spring) backwards;
+                           animation-delay: calc(.85s + var(--i, 0) * .12s); }
+.collage .tile-marks > :nth-child(2) { animation-delay: calc(.93s + var(--i, 0) * .12s); }
+.collage .tile-marks > :nth-child(3) { animation-delay: calc(1.01s + var(--i, 0) * .12s); }
+
+/* big tile: incidents vs RITMs split */
+.split { display: flex; flex-direction: column; gap: 10px; }
+.split-bar { display: flex; gap: 4px; height: 8px; }
+.split-bar i { display: block; height: 100%; border-radius: 999px; transform-origin: left;
+               background: color-mix(in srgb, var(--on-accent) 88%, transparent);
+               animation: grow-x 1.2s var(--ease-out) backwards; animation-delay: 1.15s; }
+.split-bar i + i { background: color-mix(in srgb, var(--on-accent) 38%, transparent); animation-delay: 1.35s; }
+.split-legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: .8rem; font-weight: 500;
+                color: color-mix(in srgb, var(--on-accent) 80%, transparent); }
+.split-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.split-legend span::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: color-mix(in srgb, var(--on-accent) 88%, transparent); }
+.split-legend span + span::before { background: color-mix(in srgb, var(--on-accent) 38%, transparent); }
+.split-legend b { font-weight: 700; color: var(--on-accent); }
+
+/* about cards slide in from their own side; certificate rows come in from the edges */
+.highlights .hl:nth-child(odd).is-revealed { animation-name: in-left; }
+.highlights .hl:nth-child(even).is-revealed { animation-name: in-right; }
+.certs.is-revealed > :nth-child(4n+1) { animation-name: in-left; }
+.certs.is-revealed > :nth-child(4n) { animation-name: in-right; }
+
+@media (max-width: 980px) { .hero .collage { margin-top: 0; } }
+
+/* ---------- background ----------
+   Three fixed layers behind the page: a slowly drifting aurora in the accent
+   colour, fine grain, and the graph-paper grid fading out toward the edges. */
+@keyframes aurora {
+  0% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  50% { transform: translate3d(4%, -3%, 0) rotate(5deg) scale(1.04); }
+  100% { transform: translate3d(-3%, 3%, 0) rotate(-4deg) scale(1.08); }
+}
+body::after {
+  content: ""; position: fixed; inset: -25%; z-index: -2; pointer-events: none;
+  background:
+    radial-gradient(28% 32% at 22% 24%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%),
+    radial-gradient(26% 30% at 80% 20%, color-mix(in srgb, var(--accent) 9%, transparent), transparent 70%),
+    radial-gradient(30% 28% at 62% 78%, var(--blob-1), transparent 70%),
+    radial-gradient(24% 26% at 15% 80%, color-mix(in srgb, var(--accent) 7%, transparent), transparent 70%);
+  animation: aurora 36s ease-in-out infinite alternate; will-change: transform;
+}
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    linear-gradient(var(--paper-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--paper-line) 1px, transparent 1px);
+  background-size: 180px 180px, 32px 32px, 32px 32px;
+  -webkit-mask-image: radial-gradient(ellipse 90% 80% at 50% 40%, #000 40%, rgba(0, 0, 0, .35) 100%);
+  mask-image: radial-gradient(ellipse 90% 80% at 50% 40%, #000 40%, rgba(0, 0, 0, .35) 100%);
+}

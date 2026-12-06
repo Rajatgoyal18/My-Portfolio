@@ -1,17 +1,16 @@
 import { useState } from 'react'
 import Icon from './Icon'
 import { LINKS } from '../links'
+import { Glyph } from './Brand'
 
 const email = LINKS.email
 const links = [
-  ['LinkedIn', 'Connect professionally', LINKS.linkedin],
-  ['GitHub', 'Code and open source', LINKS.github],
-  ['LeetCode', 'Problem solving', LINKS.leetcode],
-  ['Codeforces', 'Rated 1171', LINKS.codeforces],
-  ['Resume', 'Latest PDF', LINKS.resume],
+  ['linkedin', 'LinkedIn', 'Connect professionally', LINKS.linkedin],
+  ['github', 'GitHub', 'Code and open source', LINKS.github],
+  ['leetcode', 'LeetCode', 'Problem solving', LINKS.leetcode],
+  ['codeforces', 'Codeforces', 'Rated 1171', LINKS.codeforces],
+  [null, 'Resume', 'Latest PDF', LINKS.resume],
 ]
-  .filter(Boolean)
-  .map((l, i) => [String(i + 1).padStart(2, '0'), ...l])
 
 export default function Contact() {
   const [copied, setCopied] = useState(false)
@@ -45,10 +44,10 @@ export default function Contact() {
         </div>
       </div>
 
-      <div className="links reveal d1">
-        {links.map(([num, title, sub, href]) => (
+      <div className="links reveal stagger">
+        {links.map(([mark, title, sub, href]) => (
           <a key={title} href={href} target="_blank" rel="noreferrer">
-            <span className="num">{num}</span>
+            <span className="mark">{mark ? <Glyph name={mark} /> : <Icon name="file" />}</span>
             <span>
               <strong>{title}</strong>
               <small>{sub}</small>
