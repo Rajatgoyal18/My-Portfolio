@@ -2,7 +2,7 @@
 
 My personal portfolio: enterprise CRM work, full-stack projects and data analytics, in one page.
 
-**Live:** https://my-portfolio-rajat-goyal.vercel.app/
+**Live:** https://rajat-goyal.vercel.app/
 
 ![Preview](public/og.png)
 
