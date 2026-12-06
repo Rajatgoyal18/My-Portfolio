@@ -1,0 +1,65 @@
+import Icon from './Icon'
+import { useCredentials } from '../achievements'
+
+function Verify({ url }) {
+  if (!url) return null
+  return (
+    <a className="verify" href={url} target="_blank" rel="noreferrer">
+      Verify <Icon name="arrow" />
+    </a>
+  )
+}
+
+export default function Certifications() {
+  const { certifications, activities } = useCredentials()
+  return (
+    <section className="section" id="certifications">
+      <div className="section-head reveal">
+        <div>
+          <span className="kicker">05 / Certifications</span>
+          <h2 className="display">
+            Certified <span className="serif">&amp;</span> <span className="script">recognised</span>
+          </h2>
+        </div>
+        <p>
+          {certifications.length} certifications, plus the roles I took on outside work.
+          Verified ones link straight to the issuer.
+        </p>
+      </div>
+
+      <div className="certs reveal d1">
+        {certifications.map((c) => (
+          <article className="card cert" key={c.title}>
+            <span className="issuer">{c.issuer}</span>
+            <h3>{c.title}</h3>
+            <div className="cert-foot">
+              <span>{[c.issued, c.note].filter(Boolean).join(' · ')}</span>
+              <Verify url={c.verify_url} />
+            </div>
+          </article>
+        ))}
+      </div>
+
+      {activities.length > 0 && (
+        <>
+          <h3 className="sub-head reveal">Leadership &amp; activities</h3>
+          <div className="card items-card reveal d1">
+            {activities.map((a) => (
+              <article className="item" key={a.title}>
+                <div className="date">
+                  <b>{a.issued ? a.issued.slice(-4) : '—'}</b>
+                  <span>{a.issued ? a.issued.slice(0, 3) : ''}</span>
+                </div>
+                <div>
+                  <h3>{a.title}</h3>
+                  <p className="contrib">{[a.issuer, a.note].filter(Boolean).join(' · ')}</p>
+                  <Verify url={a.verify_url} />
+                </div>
+              </article>
+            ))}
+          </div>
+        </>
+      )}
+    </section>
+  )
+}

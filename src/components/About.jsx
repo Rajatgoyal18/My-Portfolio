@@ -1,101 +1,129 @@
-import './About.css'
+import { ticketCount } from '../achievements'
 
-export default function About() {
-  const highlights = [
-    {
-      icon: '⚙️',
-      title: 'Enterprise CRM & Systems',
-      subtitle: 'Cubastion Consulting',
-      desc: 'Active production support on Oracle Siebel CRM, analyzing complex integrations, resolving 80+ production tickets, and orchestrating reliable deployments in live client environments.',
-    },
-    {
-      icon: '🎓',
-      title: 'Engineering & Data Science',
-      subtitle: 'B.Tech (Completed) + IIT Madras',
-      desc: 'Completed B.Tech in Computer Science Engineering this July from Chandigarh Engineering College, while continuing B.S. in Data Science & Applications from IIT Madras.',
-    },
-    {
-      icon: '📊',
-      title: 'Full-Stack & Analytics',
-      subtitle: 'Modern Web + Data Pipelines',
-      desc: 'Building responsive full-stack applications with React, Vue, Flask, and Redis, alongside data modeling, automated ETL/scraping, and interactive Power BI dashboards.',
-    },
-  ]
+const highlights = [
+  {
+    stat: 'tickets', // filled in from live data
+    label: 'tickets, live in production',
+    title: 'Enterprise CRM at Cubastion Consulting',
+    body: (
+      <>
+        Production support on <strong>Oracle Siebel CRM</strong> for a live client: tracing
+        integrations, fixing incidents at the root and shipping releases that stay up.
+      </>
+    ),
+    tags: ['Oracle Siebel CRM', 'Incident resolution', 'Integrations'],
+  },
+  {
+    stat: '2',
+    label: 'degrees, side by side',
+    title: 'Computer science and data science',
+    body: (
+      <>
+        <strong>B.Tech CSE</strong> from Chandigarh Engineering College (July 2026), while
+        studying for a <strong>B.S. in Data Science &amp; Applications at IIT Madras</strong>.
+      </>
+    ),
+    tags: ['B.Tech CSE', 'IIT Madras', 'Data science'],
+  },
+  {
+    stat: '7',
+    label: 'projects built, 1 live',
+    title: 'Full stack and analytics',
+    body: (
+      <>
+        Role-based web apps with <strong>Vue, React, Flask, Redis and Celery</strong>, plus
+        data pipelines, ML models and Power BI dashboards.
+      </>
+    ),
+    tags: ['Vue / React', 'Flask', 'Power BI'],
+  },
+  {
+    stat: '400+',
+    label: 'problems solved, all platforms',
+    title: 'Competitive programming',
+    body: (
+      <>
+        Algorithms practice in <strong>C++ and Python</strong> across LeetCode, Codeforces and
+        more, with a Codeforces rating of 1171. It keeps debugging calm and solutions honest.
+      </>
+    ),
+    tags: ['C++', 'DSA', 'Codeforces'],
+  },
+]
 
-  const tags = [
-    'Oracle Siebel CRM',
-    'Production Incident Resolution',
-    'Enterprise Integrations',
-    'Full-Stack Web Dev',
-    'IIT Madras Data Science',
-    'B.Tech CSE Graduate',
-    'Competitive Programming',
-    'Data Analytics & BI',
-  ]
+const STATIC_FIGURES = [
+  ['200+', 'Tickets', 'delivered in a live client system'],
+  ['100+', 'Incidents', 'resolved in production'],
+  ['100+', 'Service requests', '(RITMs) fulfilled'],
+  ['7', 'Projects', 'built, one live in production'],
+]
+const TYPE_TEXT = {
+  incident: ['Incidents', 'resolved in production'],
+  ritm: ['Service requests', '(RITMs) fulfilled'],
+  jira: ['Jira tickets', 'delivered'],
+  poc: ['POCs', 'built and demoed'],
+  misc: ['Other tasks', 'handled'],
+}
 
+// Live figures from the Achievements site, or the static ones while it is unavailable
+function getFigures(stats) {
+  if (!stats) return STATIC_FIGURES
+  const types = Object.entries(stats.per_type)
+    .sort((a, b) => b[1].count - a[1].count)
+    .slice(0, 2)
+    .map(([key, t]) => [String(t.count), ...(TYPE_TEXT[key] || [t.label, ''])])
+  return [
+    [String(stats.total), 'Tickets', 'delivered in a live client system'],
+    ...types,
+    [String(stats.months_active), 'Months', 'of steady production work'],
+  ].slice(0, 4)
+}
+
+export default function About({ stats }) {
+  const tickets = ticketCount(stats)
+  const figures = getFigures(stats)
   return (
-    <section id="about" className="about section">
-      <div className="container">
-        <div className="about-grid">
-          <div className="about-intro reveal">
-            <p className="eyebrow">01 / About Me</p>
-            <h2 className="section-heading">
-              Enterprise software engineer with an analytical problem-solving mindset.
+    <>
+      <section className="section" id="about">
+        <div className="section-head reveal">
+          <div>
+            <span className="kicker">01 / About</span>
+            <h2 className="display">
+              An engineer <span className="serif">who</span> <span className="script">debugs</span>
             </h2>
-            <p className="section-intro">
-              Specialized in managing critical enterprise CRM workflows, debugging live production systems, and engineering software that performs reliably at scale.
-            </p>
           </div>
-
-          <div className="about-story reveal delay-1">
-            {/* Job experience highlighted FIRST */}
-            <div className="story-block work-focus spotlight-card glow-shimmer">
-              <span className="story-badge">Current Role & Impact</span>
-              <h3>Graduate Trainee Engineer at Cubastion Consulting</h3>
-              <p>
-                My professional work is centered on enterprise engineering with <strong>Oracle Siebel CRM</strong> in an active live-client environment. 
-                I analyze complex enterprise workflows, troubleshoot integration touchpoints, and resolve mission-critical production incidents. 
-                Having delivered solutions for <strong>over 80 production tickets and change requests</strong>, I focus on system stability, prompt incident remediation, and reliable production releases.
-              </p>
-            </div>
-
-            {/* Education and qualifications detailed AFTER job experience */}
-            <div className="story-block education-focus spotlight-card">
-              <span className="story-badge education">Education & Foundations</span>
-              <h3>Dual Academic Rigor: CSE & Data Science</h3>
-              <p>
-                I graduated with my <strong>B.Tech in Computer Science Engineering</strong> in <strong>July 2026</strong> from Chandigarh Engineering College. 
-                To broaden my quantitative and analytical capabilities, I am concurrently pursuing a <strong>B.S. in Data Science and Applications from IIT Madras</strong>. 
-                This combination bridges robust computer science fundamentals with modern data modeling, machine learning, and evidence-backed decision engineering.
-              </p>
-            </div>
-
-            <div className="about-tags">
-              {tags.map((tag) => (
-                <span key={tag} className="tag-chip">
-                  {tag}
-                </span>
-              ))}
-            </div>
-          </div>
+          <p>
+            Enterprise software engineer with an analytical mindset: I look after critical CRM
+            workflows, fix live production issues and build software that holds up at scale.
+          </p>
         </div>
 
-        {/* Feature Cards Grid */}
-        <div className="about-pillars reveal delay-2">
-          {highlights.map((pillar) => (
-            <div key={pillar.title} className="pillar-card spotlight-card">
-              <div className="pillar-icon" aria-hidden="true">
-                {pillar.icon}
+        <div className="highlights">
+          {highlights.map((h, i) => (
+            <article className={`card hl reveal d${i % 2}`} key={h.title}>
+              <span className="idx">
+                {String(i + 1).padStart(2, '0')} / {String(highlights.length).padStart(2, '0')}
+              </span>
+              <div className="stat">{h.stat === 'tickets' ? `${tickets.n}${tickets.suffix}` : h.stat}</div>
+              <div className="stat-label">{h.label}</div>
+              <h3>{h.title}</h3>
+              <p>{h.body}</p>
+              <div className="tags">
+                {h.tags.map((t) => <span className="tag" key={t}>{t}</span>)}
               </div>
-              <div className="pillar-header">
-                <span className="pillar-subtitle mono">{pillar.subtitle}</span>
-                <h4>{pillar.title}</h4>
-              </div>
-              <p>{pillar.desc}</p>
-            </div>
+            </article>
           ))}
         </div>
-      </div>
-    </section>
+      </section>
+
+      <section className="figures reveal" aria-label="By the numbers">
+        {figures.map(([n, bold, rest]) => (
+          <div className="figure" key={bold}>
+            <div className="n">{n}</div>
+            <div className="l"><b>{bold}</b> {rest}</div>
+          </div>
+        ))}
+      </section>
+    </>
   )
 }

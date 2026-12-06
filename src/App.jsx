@@ -1,143 +1,113 @@
 import { useEffect, useState } from 'react'
-import './App.css'
 import Navbar from './components/Navbar'
-import Hero from './components/Hero'
+import Hero, { Marquee } from './components/Hero'
 import About from './components/About'
 import Experience from './components/Experience'
 import Skills from './components/Skills'
 import Projects from './components/Projects'
+import Certifications from './components/Certifications'
 import Contact from './components/Contact'
-import CustomCursor from './components/CustomCursor'
+import { useAchievements } from './achievements'
 
-function App() {
-  const [scrollProgress, setScrollProgress] = useState(0)
-  const [theme, setTheme] = useState(() => {
-    const saved = localStorage.getItem('portfolio-theme')
-    if (saved) return saved
-    return window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'
-  })
+const THEME_ORDER = ['light', 'dark', 'system']
+const darkMq = window.matchMedia('(prefers-color-scheme: dark)')
 
-  // Theme synchronization
+function save(key, value) {
+  try { localStorage.setItem(key, value) } catch { /* private mode */ }
+}
+
+export default function App() {
+  // index.html sets these attributes before first paint; start from them so nothing flickers
+  const [themeMode, setThemeMode] = useState(
+    () => document.documentElement.dataset.themeMode || 'dark'
+  )
+  const [palette, setPalette] = useState(
+    () => document.documentElement.dataset.palette || 'studio'
+  )
+  const [progress, setProgress] = useState(0)
+  const stats = useAchievements()
+
   useEffect(() => {
-    document.documentElement.dataset.theme = theme
-    document.documentElement.style.colorScheme = theme
-    localStorage.setItem('portfolio-theme', theme)
-    
-    const themeColorMeta = document.querySelector('meta[name="theme-color"]')
-    if (themeColorMeta) {
-      themeColorMeta.setAttribute('content', theme === 'dark' ? '#080c14' : '#f8fafc')
+    const root = document.documentElement
+    const resolve = () => {
+      const dark = themeMode === 'dark' || (themeMode === 'system' && darkMq.matches)
+      root.dataset.theme = dark ? 'dark' : 'light'
     }
-  }, [theme])
+    root.dataset.themeMode = themeMode
+    resolve()
+    save('portfolio-theme-mode', themeMode)
+    darkMq.addEventListener('change', resolve)
+    return () => darkMq.removeEventListener('change', resolve)
+  }, [themeMode])
 
-  // Scroll Progress
   useEffect(() => {
-    const updateProgress = () => {
-      const scrollHeight = document.documentElement.scrollHeight - window.innerHeight
-      setScrollProgress(scrollHeight > 0 ? (window.scrollY / scrollHeight) * 100 : 0)
+    document.documentElement.dataset.palette = palette
+    save('portfolio-palette', palette)
+  }, [palette])
+
+  useEffect(() => {
+    const update = () => {
+      const max = document.documentElement.scrollHeight - window.innerHeight
+      setProgress(max > 0 ? window.scrollY / max : 0)
     }
-    updateProgress()
-    window.addEventListener('scroll', updateProgress, { passive: true })
-    window.addEventListener('resize', updateProgress)
+    update()
+    window.addEventListener('scroll', update, { passive: true })
+    window.addEventListener('resize', update)
     return () => {
-      window.removeEventListener('scroll', updateProgress)
-      window.removeEventListener('resize', updateProgress)
+      window.removeEventListener('scroll', update)
+      window.removeEventListener('resize', update)
     }
   }, [])
 
-  // Universal Intersection Observer for smooth scroll animations
+  // Reveal sections as they scroll into view
   useEffect(() => {
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
             entry.target.classList.add('is-revealed')
-            // Optional: keep observing or unobserve once revealed
-            // observer.unobserve(entry.target)
+            observer.unobserve(entry.target)
           }
         })
       },
-      {
-        threshold: 0.12,
-        rootMargin: '0px 0px -40px 0px',
-      }
+      { threshold: 0.12, rootMargin: '0px 0px -40px 0px' }
     )
-
-    const elements = document.querySelectorAll('.reveal')
-    elements.forEach((el) => observer.observe(el))
-
+    document.querySelectorAll('.reveal').forEach((el) => observer.observe(el))
     return () => observer.disconnect()
   }, [])
 
-  // Card Mouse Spotlight & Magnetic Button Micro-interactions
-  useEffect(() => {
-    const handlePointerMove = (e) => {
-      // 1. Dynamic Card Spotlight
-      const card = e.target.closest('.spotlight-card')
-      if (card) {
-        const rect = card.getBoundingClientRect()
-        card.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`)
-        card.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`)
-      }
-
-      // 2. Magnetic Buttons
-      const magneticBtn = e.target.closest('.magnetic-btn')
-      if (magneticBtn) {
-        const rect = magneticBtn.getBoundingClientRect()
-        const x = e.clientX - rect.left - rect.width / 2
-        const y = e.clientY - rect.top - rect.height / 2
-        magneticBtn.style.transform = `translate3d(${x * 0.22}px, ${y * 0.22}px, 0)`
-      }
-    }
-
-    const handlePointerLeave = (e) => {
-      const magneticBtn = e.target.closest('.magnetic-btn')
-      if (magneticBtn) {
-        magneticBtn.style.transform = 'translate3d(0, 0, 0)'
-      }
-    }
-
-    window.addEventListener('pointermove', handlePointerMove, { passive: true })
-    window.addEventListener('pointerout', handlePointerLeave, { passive: true })
-    return () => {
-      window.removeEventListener('pointermove', handlePointerMove)
-      window.removeEventListener('pointerout', handlePointerLeave)
-    }
-  }, [])
-
-  const toggleTheme = () => {
-    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))
-  }
+  const cycleTheme = () =>
+    setThemeMode((cur) => THEME_ORDER[(THEME_ORDER.indexOf(cur) + 1) % THEME_ORDER.length])
 
   return (
-    <div className="app-shell">
-      {/* Interactive Custom Cursor */}
-      <CustomCursor />
-
-      {/* Dynamic Ambient Glow Mesh */}
-      <div className="app-ambient-glow" aria-hidden="true">
-        <div className="ambient-blob top-right" />
-        <div className="ambient-blob mid-left" />
-        <div className="ambient-blob bottom-right" />
-      </div>
-
-      <div
-        className="scroll-progress"
-        style={{ transform: `scaleX(${scrollProgress / 100})` }}
-        aria-hidden="true"
-      />
-
-      <Navbar theme={theme} onThemeToggle={toggleTheme} />
-
+    <>
+      <div className="scroll-progress" style={{ transform: `scaleX(${progress})` }} aria-hidden="true" />
+      <Navbar themeMode={themeMode} onCycleTheme={cycleTheme} palette={palette} onPalette={setPalette} />
       <main>
-        <Hero />
-        <About />
-        <Experience />
-        <Skills />
-        <Projects />
-        <Contact />
+        <div className="wrap">
+          <Hero stats={stats} />
+        </div>
+        <Marquee />
+        <div className="wrap">
+          <About stats={stats} />
+          <Experience stats={stats} />
+          <Skills stats={stats} />
+          <Projects />
+          <Certifications />
+          <Contact />
+        </div>
       </main>
-    </div>
+      <footer className="footer">
+        <div className="wrap">
+          <div className="big">
+            Rajat Goyal <span className="script">thanks!</span>
+          </div>
+          <div className="row">
+            <span>© {new Date().getFullYear()} Rajat Goyal · Punjab, India · Built with React + Vite</span>
+            <a href="#top">Back to top ↑</a>
+          </div>
+        </div>
+      </footer>
+    </>
   )
 }
-
-export default App

@@ -1,96 +1,149 @@
-import './Skills.css'
+import { useEffect, useRef, useState } from 'react'
+import { TOOL_TAGS } from '../achievements'
 
-const groups = [
-  {
-    index: '01',
-    icon: '💻',
-    title: 'Software Engineering',
-    desc: 'Full-stack application development, clean architectural patterns, and scalable backend APIs.',
-    list: [
-      'Python',
-      'C++',
-      'JavaScript (ES6+)',
-      'React.js',
-      'Vue.js 3',
-      'Flask',
-      'REST APIs',
-      'JWT Auth',
-      'HTML5 / CSS3',
-    ],
-  },
-  {
-    index: '02',
-    icon: '📈',
-    title: 'Data & Analytics',
-    desc: 'Quantitative modeling, automated ETL extraction, and insight storytelling.',
-    list: [
-      'SQL',
-      'Pandas & NumPy',
-      'Power BI',
-      'Jupyter Notebooks',
-      'Scikit-learn',
-      'Data Scraping',
-      'Data Modelling',
-      'Exploratory Analysis',
-    ],
-  },
-  {
-    index: '03',
-    icon: '🛠️',
-    title: 'Enterprise & Systems',
-    desc: 'Mission-critical enterprise tools, distributed task runners, and database architectures.',
-    list: [
-      'Oracle Siebel CRM',
-      'MySQL',
-      'PostgreSQL',
-      'MongoDB',
-      'Redis Cache',
-      'Celery Workers',
-      'JIRA & ServiceNow',
-      'Git & GitHub',
-    ],
-  },
+// Each skill lists where it was actually used; the ranking is that count plus
+// the tickets tagged with it on the Achievements site. No self-ratings.
+const skills = [
+  ['Python', 'Languages', ['Achievements', 'Placement Portal', 'Park Inn 2.0', 'Park Inn', 'T20 Analytics', 'Placement Prediction', 'Grazitti']],
+  ['Flask', 'Frameworks', ['Achievements', 'Placement Portal', 'Park Inn 2.0', 'Park Inn', 'Grazitti']],
+  ['REST APIs', 'Frameworks', ['Placement Portal', 'Park Inn 2.0', 'Grazitti']],
+  ['SQL', 'Languages', ['Achievements', 'Placement Portal', 'Park Inn 2.0', 'Park Inn', 'Grazitti']],
+  ['JavaScript', 'Languages', ['Goyal Garments', 'Placement Portal', 'Park Inn 2.0', 'This portfolio']],
+  ['Vue 3 / React', 'Frameworks', ['Goyal Garments', 'Placement Portal', 'Park Inn 2.0', 'This portfolio']],
+  ['Oracle Siebel CRM', 'Enterprise', ['Cubastion (trainee)', 'Cubastion (intern)']],
+  ['Redis & Celery', 'Frameworks', ['Placement Portal', 'Park Inn 2.0']],
+  ['Pandas / NumPy', 'Data', ['T20 Analytics', 'Placement Prediction']],
+  ['JIRA & ServiceNow', 'Tools', ['Cubastion (trainee)', 'Cubastion (intern)']],
+  ['C++', 'Languages', ['Competitive programming']],
+  ['scikit-learn', 'Data', ['Placement Prediction']],
+  ['Power BI', 'Data', ['T20 Analytics']],
+]
+// Group for tools that so far only show up in work tickets
+const WORK_ONLY_GROUP = { Excel: 'Tools', Postman: 'Tools' }
+const groups = ['Languages', 'Frameworks', 'Data', 'Enterprise', 'Tools', 'All']
+
+// Merge project/role usage with ticket tags from the Achievements site
+function buildRows(stats) {
+  const tickets = new Map()
+  for (const { name, count } of stats?.skills || []) {
+    const skill = TOOL_TAGS[name.toLowerCase()]
+    if (skill) tickets.set(skill, (tickets.get(skill) || 0) + count)
+  }
+  const rows = skills.map(([name, group, places]) => ({ name, group, places, tickets: tickets.get(name) || 0 }))
+  for (const [name, count] of tickets) {
+    if (!rows.some((r) => r.name === name)) {
+      rows.push({ name, group: WORK_ONLY_GROUP[name] || 'Tools', places: [], tickets: count })
+    }
+  }
+  return rows
+    .map((r) => ({ ...r, count: r.places.length + r.tickets }))
+    .sort((a, b) => b.count - a.count)
+}
+
+// Non-tool tags (Root Cause Analysis, Data Extraction…): what the ticket work involved
+function practices(stats) {
+  return (stats?.skills || []).filter((s) => !TOOL_TAGS[s.name.toLowerCase()]).slice(0, 12)
+}
+
+const domains = [
+  ['Enterprise', ['Oracle Siebel CRM', 'Incident RCA', 'Integration logs', 'JIRA', 'ServiceNow']],
+  ['Full stack', ['Vue 3', 'React', 'Flask', 'REST APIs', 'JWT auth', 'Redis', 'Celery']],
+  ['Data & ML', ['Pandas', 'NumPy', 'scikit-learn', 'Seaborn', 'Power BI', 'Scraping & ETL']],
+  ['Problem solving', ['C++', 'Data structures', 'Algorithms', 'Codeforces', 'LeetCode']],
+  ['Everyday tools', ['Git & GitHub', 'HTML / CSS', 'Jupyter', 'MongoDB', 'Vite']],
 ]
 
-export default function Skills() {
+export default function Skills({ stats }) {
+  const [group, setGroup] = useState('Languages')
+  const [seen, setSeen] = useState(false)
+  const ref = useRef(null)
+
+  // Start the bar animation only once the section is on screen
+  useEffect(() => {
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        setSeen(true)
+        observer.disconnect()
+      }
+    }, { threshold: 0.15 })
+    if (ref.current) observer.observe(ref.current)
+    return () => observer.disconnect()
+  }, [])
+
+  const rows = buildRows(stats)
+  const max = rows[0]?.count || 1
+  const list = group === 'All' ? rows : rows.filter((r) => r.group === group)
+  const worked = practices(stats)
+
   return (
-    <section id="skills" className="skills section">
-      <div className="container">
-        <div className="skills-header reveal">
-          <p className="eyebrow">03 / Toolkit</p>
-          <h2 className="section-heading">
-            Technologies tailored to solve real problems.
+    <section className="section" id="skills" ref={ref}>
+      <div className="section-head reveal">
+        <div>
+          <span className="kicker">03 / Toolkit</span>
+          <h2 className="display">
+            Tools <span className="serif">I</span> <span className="script">reach for</span>
           </h2>
-          <p className="section-intro">
-            A comprehensive toolset spanning enterprise systems, modern web engineering, and rigorous data analytics.
-          </p>
+        </div>
+        <p>No self-ratings here: each skill shows where I have actually used it, ranked by how often it comes up in projects, roles and work tickets.</p>
+      </div>
+
+      <div className="grid-2">
+        <div className="card panel reveal d1">
+          <div className="panel-head">
+            <div className="panel-title">Most used</div>
+            <p className="panel-sub">
+              Projects and roles each one shows up in{stats ? ', plus work tickets tagged with it' : ''}.
+            </p>
+          </div>
+          <div className="seg" role="group" aria-label="Filter skills">
+            {groups.map((g) => (
+              <button key={g} type="button" className={group === g ? 'active' : ''}
+                      aria-pressed={group === g} onClick={() => setGroup(g)}>
+                {g}
+              </button>
+            ))}
+          </div>
+          <ol className="skills" key={group}>
+            {list.map((r, i) => (
+              <li key={r.name}>
+                <span className="name">{r.name}</span>
+                <span className="count">{r.count}</span>
+                <span className="used">
+                  {[...r.places, r.tickets ? `${r.tickets} tickets at work` : null].filter(Boolean).join(' · ')}
+                </span>
+                <span className="bar">
+                  {seen && <span style={{ width: `${(r.count / max) * 100}%`, animationDelay: `${i * 0.05}s` }} />}
+                </span>
+              </li>
+            ))}
+          </ol>
         </div>
 
-        <div className="skills-grid">
-          {groups.map((group, index) => (
-            <article
-              className={`skill-group spotlight-card reveal delay-${index + 1}`}
-              key={group.title}
-            >
-              <div className="skill-card-top">
-                <span className="skill-icon" aria-hidden="true">
-                  {group.icon}
-                </span>
-                <span className="skill-index mono">{group.index}</span>
+        <div className="card panel reveal d2">
+          <div className="panel-head">
+            <div className="panel-title">By domain</div>
+            <p className="panel-sub">The wider kit, grouped by the kind of work.</p>
+          </div>
+          <div className="domains">
+            {worked.length > 0 && (
+              <div className="domain">
+                <span className="kicker">From the ticket log</span>
+                <div className="tags">
+                  {worked.map((w) => (
+                    <span className="tag" key={w.name}>{w.name} <b className="tag-n">{w.count}</b></span>
+                  ))}
+                </div>
               </div>
-
-              <h3 className="skill-group-title">{group.title}</h3>
-              <p className="skill-group-desc">{group.desc}</p>
-
-              <div className="skill-chips">
-                {group.list.map((skill) => (
-                  <span key={skill} className="skill-pill">
-                    {skill}
-                  </span>
-                ))}
+            )}
+            {domains.map(([title, items]) => (
+              <div className="domain" key={title}>
+                <span className="kicker">{title}</span>
+                <div className="tags">
+                  {items.map((t) => <span className="tag" key={t}>{t}</span>)}
+                </div>
               </div>
-            </article>
-          ))}
+            ))}
+          </div>
         </div>
       </div>
     </section>
