@@ -1,205 +1,171 @@
 import { useState } from 'react'
-import './Projects.css'
+import Icon from './Icon'
+import { LINKS } from '../links'
 
 const projects = [
   {
     kind: 'Full stack',
-    title: 'Placement Portal',
-    accent: 'mint',
-    stack: 'Vue 3 / Flask / JWT / Celery / Redis',
+    title: 'Goyal Garments',
+    stack: 'React · Vite · Supabase · Vercel',
     description:
-      'A multi-role enterprise placement operating system for educational institutes, candidates, and recruiters. Streamlines drive creation, eligibility filtering, applicant screening, automated interview scheduling, and offer letters.',
+      "An online catalog for my family's clothing store: customers browse new arrivals and order on WhatsApp in one tap, and the owner adds stock with photos straight from a phone.",
     outcomes: [
-      '3 role-specific dashboards (Admin, Student, Recruiter)',
-      'Background Celery workers for automated email & CSV export',
-      'Normalized PostgreSQL / SQLite database workflows',
+      'Photos compressed in the browser, ~5 MB to ~150 KB',
+      'Row Level Security: public reads, admin-only writes',
+      'Runs at ₹0 a month on free tiers',
     ],
-    link: 'https://github.com/Rajatgoyal18/Placement-Portal',
+    code: 'https://github.com/Rajatgoyal18/My-Shop',
+    live: 'https://goyal-garments.vercel.app',
+  },
+  {
+    kind: 'Full stack',
+    title: 'Achievements',
+    stack: 'Python · Flask · SQLAlchemy · Postgres',
+    description:
+      'A public, read-only record of my production work: every ticket month by month, a skills ranking and my certifications, with a single admin who edits and sees private ticket detail.',
+    outcomes: [
+      'Public view with single-admin editing',
+      'Private ticket data never rendered to visitors',
+      "JSON API behind this portfolio's live numbers",
+    ],
+    code: '', // add the repo URL once it is on GitHub
+    live: LINKS.achievements,
+  },
+  {
+    kind: 'Full stack',
+    title: 'Placement Portal',
+    stack: 'Vue 3 · Flask · JWT · Celery · Redis',
+    description:
+      'A multi-role placement system for institutes, students and recruiters: drive creation, eligibility filters, applicant screening, interview scheduling and offer letters.',
+    outcomes: [
+      'Three role dashboards: admin, student, recruiter',
+      'Celery workers for email and CSV exports',
+      'Normalised PostgreSQL / SQLite schema',
+    ],
+    code: 'https://github.com/Rajatgoyal18/Placement-Portal',
+    live: '', // add the deployed URL here
   },
   {
     kind: 'Full stack',
     title: 'Park Inn 2.0',
-    accent: 'aqua',
-    stack: 'Vue.js / Flask / Redis / Celery / SQLite / MySQL',
+    stack: 'Vue.js · Flask · Redis · Celery · MySQL',
     description:
-      'A smart vehicle-parking platform converting live lot telemetry into a frictionless booking flow. Features real-time spot reservations, admin allocation tools, role-based access control, and payment lifecycle tracking.',
+      'A smart parking platform that turns live lot data into a smooth booking flow, with spot reservations, admin allocation, role-based access and payment tracking.',
     outcomes: [
-      'Live lot and multi-floor slot telemetry',
-      'Asynchronous reservation confirmation via Redis & Celery',
-      'Full administrative oversight & billing audit logs',
+      'Live multi-floor slot status',
+      'Async booking confirmation via Redis & Celery',
+      'Admin oversight with billing audit logs',
     ],
-    link: 'https://github.com/Rajatgoyal18/Park-Inn-2.0',
+    code: 'https://github.com/Rajatgoyal18/Park-Inn-2.0',
+    live: '', // add the deployed URL here
   },
   {
     kind: 'Data analytics',
     title: 'T20 World Cup Analytics',
-    accent: 'orange',
-    stack: 'Python / Pandas / Matplotlib / Seaborn / Power BI',
+    stack: 'Python · Pandas · Seaborn · Power BI',
     description:
-      'An end-to-end data analytics pipeline studying the 2024 ICC T20 World Cup. Leverages ball-by-ball and match records to uncover strategic pitch dynamics, dismissal clusters, phase scoring, and individual player impact.',
+      'An end-to-end analysis of the 2024 ICC T20 World Cup from ball-by-ball data: pitch behaviour, dismissal patterns, phase scoring and player impact.',
     outcomes: [
-      'Ball-by-ball automated data cleaning & transformation',
-      'Interactive Power BI visual dashboards for team analysis',
-      'Statistically grounded match outcome indicators',
+      'Automated ball-by-ball cleaning',
+      'Interactive Power BI team dashboards',
+      'Statistically grounded match indicators',
     ],
-    link: 'https://github.com/Rajatgoyal18/T20-World-Cup-Cricket-Data-Analytics-',
+    code: 'https://github.com/Rajatgoyal18/T20-World-Cup-Cricket-Data-Analytics-',
+    live: '', // add the deployed URL here
   },
   {
     kind: 'Machine learning',
-    title: 'Placement Prediction Engine',
-    accent: 'violet',
-    stack: 'Python / Pandas / Scikit-learn / Matplotlib / Seaborn',
+    title: 'Placement Prediction',
+    stack: 'Python · scikit-learn · Pandas · Matplotlib',
     description:
-      'A predictive machine learning framework evaluating candidate placement readiness from academic records and coding metrics. Features extensive exploratory data analysis, feature scaling, model benchmarking, and hyperparameter tuning.',
+      'A model that estimates placement readiness from academic records and coding metrics, with full EDA, feature scaling, model comparison and tuning.',
     outcomes: [
-      'Comprehensive EDA & correlation feature engineering',
-      'Ensemble model comparison across Decision Trees & Random Forests',
-      '98% validated classification accuracy on test sets',
+      'EDA and correlation-driven features',
+      'Decision tree vs random forest benchmark',
+      '98% accuracy on the held-out test set',
     ],
-    link: 'https://github.com/Rajatgoyal18/Placement-Prediction',
+    code: 'https://github.com/Rajatgoyal18/Placement-Prediction',
+    live: '', // add the deployed URL here
   },
   {
     kind: 'Full stack',
-    title: 'Park Inn (Core)',
-    accent: 'mint',
-    stack: 'Python / Flask / SQLAlchemy / SQLite',
+    title: 'Park Inn',
+    stack: 'Python · Flask · SQLAlchemy · SQLite',
     description:
-      'The foundational parking reservation system built with Python and Flask. Handles secure authentication, vehicle check-in/out calculations, parking slot states, and automatic billing.',
+      'The original parking reservation system: secure sign-in, vehicle check-in and check-out, slot states and automatic billing.',
     outcomes: [
-      'Secure password hashing and session management',
-      'Automated time-tracking and fee estimation engine',
-      'Clean relational schema with SQLAlchemy ORM',
+      'Hashed passwords and session handling',
+      'Time tracking and fee calculation',
+      'Clean relational schema with SQLAlchemy',
     ],
-    link: 'https://github.com/Rajatgoyal18/Park-Inn',
+    code: 'https://github.com/Rajatgoyal18/Park-Inn',
+    live: '', // add the deployed URL here
   },
 ]
 
-const extras = [
-  {
-    name: 'Mini Projects',
-    detail: 'Front-end interactive simulators & JavaScript tools',
-    link: 'https://github.com/Rajatgoyal18/Mini-Projects',
-  },
-  {
-    name: 'This Portfolio Site',
-    detail: 'Modern React + Vite, light/dark engine & animations',
-    link: 'https://github.com/Rajatgoyal18/My-Portfolio',
-  },
-]
+const categories = ['All', 'Full stack', 'Data analytics', 'Machine learning']
 
 export default function Projects() {
   const [filter, setFilter] = useState('All')
-  const [filterKey, setFilterKey] = useState(0)
-  const categories = ['All', 'Full stack', 'Data analytics', 'Machine learning']
-
-  const visible =
-    filter === 'All'
-      ? projects
-      : projects.filter((project) => project.kind === filter)
-
-  const handleFilter = (item) => {
-    setFilter(item)
-    setFilterKey((k) => k + 1)
-  }
+  const visible = filter === 'All' ? projects : projects.filter((p) => p.kind === filter)
 
   return (
-    <section id="projects" className="projects section">
-      <div className="container">
-        <div className="project-header reveal">
-          <div>
-            <p className="eyebrow">04 / Selected Projects</p>
-            <h2 className="section-heading">
-              Engineered to perform in production, not just to live in a repository.
-            </h2>
-            <p className="section-intro">
-              Demonstrating architectural discipline across full-stack applications, data engineering pipelines, and ML modeling.
-            </p>
-          </div>
-
-          <div className="filters" role="tablist" aria-label="Filter projects by category">
-            {categories.map((item) => (
-              <button
-                key={item}
-                role="tab"
-                aria-selected={filter === item}
-                className={`filter-btn ${filter === item ? 'selected' : ''}`}
-                onClick={() => handleFilter(item)}
-              >
-                {item}
-              </button>
-            ))}
-          </div>
+    <section className="section" id="projects">
+      <div className="section-head reveal">
+        <div>
+          <span className="kicker">04 / Projects</span>
+          <h2 className="display">
+            Things <span className="serif">I&apos;ve</span> <span className="script">built</span>
+          </h2>
         </div>
-
-        <div className="project-list" key={filterKey}>
-          {visible.map((project, index) => (
-            <article
-              className={`project-card ${project.accent} spotlight-card card-item`}
-              key={project.title}
-              style={{ animationDelay: `${index * 65}ms` }}
-            >
-              <div className="project-num-col mono">
-                0{index + 1}
-
-              </div>
-
-              <div className="project-info-col">
-                <div className="project-kind-badge mono">
-                  {project.kind}
-                </div>
-                <h3 className="project-title">{project.title}</h3>
-                <p className="project-description">{project.description}</p>
-                <div className="project-stack mono">{project.stack}</div>
-              </div>
-
-              <div className="project-outcomes-col">
-                <span className="outcomes-label mono">Key Deliverables</span>
-                <ul>
-                  {project.outcomes.map((outcome) => (
-                    <li key={outcome}>{outcome}</li>
-                  ))}
-                </ul>
-              </div>
-
-              <div className="project-action-col">
-                <a
-                  href={project.link}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="project-link-btn magnetic-btn"
-                  aria-label={`View ${project.title} repository on GitHub`}
-                  title="View on GitHub"
-                >
-                  <span>↗</span>
-                </a>
-              </div>
-            </article>
+        <div className="seg" role="group" aria-label="Filter projects">
+          {categories.map((c) => (
+            <button key={c} type="button" className={filter === c ? 'active' : ''}
+                    aria-pressed={filter === c} onClick={() => setFilter(c)}>
+              {c}
+            </button>
           ))}
         </div>
+      </div>
 
-        <div className="more-projects reveal delay-2">
-          <div className="more-header">
-            <p className="eyebrow">Explore More</p>
-            <h3>Additional Code & Open Source</h3>
-          </div>
-          <div className="extras-grid">
-            {extras.map((project) => (
-              <a
-                href={project.link}
-                key={project.name}
-                target="_blank"
-                rel="noreferrer"
-                className="extra-card spotlight-card"
-              >
-                <div className="extra-text">
-                  <strong>{project.name}</strong>
-                  <small>{project.detail}</small>
-                </div>
-                <span className="extra-arrow">↗</span>
-              </a>
-            ))}
-          </div>
-        </div>
+      <div className="projects" key={filter}>
+        {visible.map((p, i) => (
+          <article className="card project" key={p.title} style={{ animationDelay: `${i * 0.06}s` }}>
+            <div className="top">
+              <span className="idx">{String(i + 1).padStart(2, '0')}</span>
+              <span className="badge">{p.live ? <><span className="live-dot" />Live</> : p.kind}</span>
+            </div>
+            <h3>
+              {/* the title link covers the whole card: live demo if there is one, else the code */}
+              {p.live || p.code
+                ? <a className="stretch" href={p.live || p.code} target="_blank" rel="noreferrer">{p.title}</a>
+                : p.title}
+            </h3>
+            <p>{p.description}</p>
+            <ul>
+              {p.outcomes.map((o) => <li key={o}>{o}</li>)}
+            </ul>
+            <div className="meta">
+              <span className="mono">{p.stack}</span>
+              <span className="actions">
+                {p.live && p.code && <a href={p.code} target="_blank" rel="noreferrer">Code</a>}
+                {(p.live || p.code) && <Icon name="out" />}
+              </span>
+            </div>
+          </article>
+        ))}
+      </div>
+
+      <div className="more reveal">
+        <a className="link-arrow" href="https://github.com/Rajatgoyal18/Mini-Projects" target="_blank" rel="noreferrer">
+          Mini projects <Icon name="arrow" />
+        </a>
+        <a className="link-arrow" href="https://github.com/Rajatgoyal18/My-Portfolio" target="_blank" rel="noreferrer">
+          Source of this site <Icon name="arrow" />
+        </a>
+        <a className="link-arrow" href="https://github.com/Rajatgoyal18" target="_blank" rel="noreferrer">
+          Everything on GitHub <Icon name="arrow" />
+        </a>
       </div>
     </section>
   )

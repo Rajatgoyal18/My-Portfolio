@@ -1,190 +1,114 @@
-import { useEffect, useState, useRef } from 'react'
-import './Hero.css'
-import HeroCanvas from './HeroCanvas'
+import { useEffect, useRef, useState } from 'react'
+import Icon from './Icon'
+import { LINKS } from '../links'
+import { ticketCount } from '../achievements'
 
-function CountUp({ target, duration = 1600, suffix = '' }) {
-  const [count, setCount] = useState(0)
-  const [started, setStarted] = useState(false)
+const words = ['works', 'scales', 'ships', 'lasts']
+const marqueeSkills = [
+  'Oracle Siebel CRM', 'Python', 'Full stack', 'React', 'Flask', 'Data analytics',
+  'Vue 3', 'SQL', 'Power BI', 'Machine learning', 'Redis & Celery', 'Competitive programming',
+]
+
+function CountUp({ target, suffix = '', duration = 1400 }) {
+  const [value, setValue] = useState(0)
   const ref = useRef(null)
 
   useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setStarted(true)
-          observer.disconnect()
-        }
-      },
-      { threshold: 0.2 }
-    )
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setValue(target)
+      return
+    }
+    let frame
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return
+      observer.disconnect()
+      const start = performance.now()
+      const step = (now) => {
+        const t = Math.min((now - start) / duration, 1)
+        setValue(Math.round((1 - Math.pow(1 - t, 3)) * target))
+        if (t < 1) frame = requestAnimationFrame(step)
+      }
+      frame = requestAnimationFrame(step)
+    })
     if (ref.current) observer.observe(ref.current)
-    return () => observer.disconnect()
-  }, [])
+    return () => {
+      observer.disconnect()
+      cancelAnimationFrame(frame)
+    }
+  }, [target, duration])
+
+  return <span ref={ref}>{value}{suffix}</span>
+}
+
+export default function Hero({ stats }) {
+  const tickets = ticketCount(stats)
+  const [index, setIndex] = useState(0)
 
   useEffect(() => {
-    if (!started) return
-    let startTime = null
-    const step = (timestamp) => {
-      if (!startTime) startTime = timestamp
-      const progress = Math.min((timestamp - startTime) / duration, 1)
-      // Ease out cubic
-      const eased = 1 - Math.pow(1 - progress, 3)
-      setCount(Math.floor(eased * target))
-      if (progress < 1) {
-        requestAnimationFrame(step)
-      } else {
-        setCount(target)
-      }
-    }
-    requestAnimationFrame(step)
-  }, [started, target, duration])
+    const timer = setInterval(() => setIndex((i) => (i + 1) % words.length), 2400)
+    return () => clearInterval(timer)
+  }, [])
 
   return (
-    <span ref={ref} className="count-number">
-      {count}{suffix}
-    </span>
+    <section className="hero">
+      <div className="rise">
+        <span className="kicker live">Open to software, data &amp; enterprise roles</span>
+        <h1 className="display">
+          Building <span className="serif">software that</span>{' '}
+          <span className="script rotator" key={words[index]}>{words[index]}</span>
+        </h1>
+        <div className="who">
+          <span><b>Rajat Goyal</b></span>
+          <span>Punjab, India</span>
+          <span>B.Tech CSE &apos;26 · IIT Madras B.S.</span>
+        </div>
+        <p className="bio">
+          Graduate Trainee Engineer at <strong>Cubastion Consulting</strong>, keeping enterprise
+          Oracle Siebel CRM systems healthy in production. I like reliable workflows, clean
+          full-stack apps and answers backed by data.
+        </p>
+        <div className="hero-actions">
+          <a className="btn" href="#projects">See the work <Icon name="arrow" /></a>
+          <a className="btn ghost" href={LINKS.resume} target="_blank" rel="noreferrer">Read resume</a>
+        </div>
+      </div>
+
+      <div className="collage rise rise-2" aria-label="Career snapshot">
+        <a className="tile big" {...(LINKS.achievements
+          ? { href: LINKS.achievements, target: '_blank', rel: 'noreferrer', title: 'See every ticket on the Achievements site' }
+          : { href: '#experience' })}>
+          <span className="scribble">and counting</span>
+          <span className="n"><CountUp target={tickets.n} suffix={tickets.suffix} /></span>
+          <span className="l">production tickets resolved on Oracle Siebel CRM{LINKS.achievements && ' · see them all ↗'}</span>
+        </a>
+        <a className="tile" href="#contact" title="Profiles are listed under Contact">
+          <span className="n"><CountUp target={400} suffix="+" /></span>
+          <span className="l">problems solved across LeetCode, Codeforces &amp; more</span>
+        </a>
+        <a className="tile" href={LINKS.codeforces} target="_blank" rel="noreferrer" title="Codeforces profile">
+          <span className="n accent"><CountUp target={1171} /></span>
+          <span className="l">Codeforces rating ↗</span>
+        </a>
+        <a className="tile ink" href="#experience">
+          <span className="role">Graduate Trainee Engineer</span>
+          <span className="l">Cubastion Consulting · since Jul 2026</span>
+        </a>
+      </div>
+    </section>
   )
 }
 
-export default function Hero() {
-  const roles = ['software systems', 'enterprise scale', 'data-driven insights', 'complex problems']
-  const [roleIndex, setRoleIndex] = useState(0)
-  const cardRef = useRef(null)
-
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setRoleIndex((current) => (current + 1) % roles.length)
-    }, 2600)
-    return () => clearInterval(timer)
-  }, [roles.length])
-
-  // Subtle 3D tilt effect on the terminal card
-  const handleMouseMove = (e) => {
-    if (!cardRef.current) return
-    const rect = cardRef.current.getBoundingClientRect()
-    const x = e.clientX - rect.left - rect.width / 2
-    const y = e.clientY - rect.top - rect.height / 2
-    const rotX = (y / (rect.height / 2)) * -6
-    const rotY = (x / (rect.width / 2)) * 6
-    cardRef.current.style.transform = `perspective(1000px) rotateX(${rotX}deg) rotateY(${rotY}deg) translateY(-4px)`
-  }
-
-  const handleMouseLeave = () => {
-    if (!cardRef.current) return
-    cardRef.current.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) translateY(0px)'
-  }
-
+export function Marquee() {
   return (
-    <section id="hero" className="hero section">
-      <HeroCanvas />
-      <div className="hero-orb one" aria-hidden="true" />
-      <div className="hero-orb two" aria-hidden="true" />
-
-      <div className="container hero-grid">
-        <div className="hero-copy reveal">
-          <div className="availability">
-            <span className="pulse-dot" />
-            <p>Open to software engineering, data & enterprise opportunities</p>
+    <div className="marquee" aria-label="Skills">
+      <div className="track">
+        {[0, 1].map((copy) => (
+          // second copy makes the loop seamless; hidden from screen readers
+          <div className="group" key={copy} aria-hidden={copy === 1 || undefined}>
+            {marqueeSkills.map((s) => <span key={s}>{s}</span>)}
           </div>
-
-          <p className="eyebrow">Hello, I am Rajat Goyal</p>
-          
-          <h1 className="hero-title">
-            Engineering with <br />
-            <span className="word-flipper-wrap">
-              <em key={roles[roleIndex]} className="flipper-word">
-                {roles[roleIndex]}.
-              </em>
-            </span>
-          </h1>
-
-          <p className="hero-description">
-            Software engineer & Graduate Trainee at <strong>Cubastion Consulting</strong>, working on enterprise Oracle Siebel CRM systems. 
-            Passionate about architecting reliable workflows, solving production incidents, full-stack development, and data-driven solutions.
-          </p>
-
-          <div className="hero-actions">
-            <a href="#projects" className="button button-primary magnetic-btn">
-              Explore my work <span className="arrow-down">↓</span>
-            </a>
-            <a href="/Resume-rajat.pdf" target="_blank" rel="noreferrer" className="button button-ghost magnetic-btn">
-              Read resume <span className="arrow-diag">↗</span>
-            </a>
-          </div>
-        </div>
-
-        <div
-          ref={cardRef}
-          onMouseMove={handleMouseMove}
-          onMouseLeave={handleMouseLeave}
-          className="signal-card spotlight-card glow-shimmer reveal delay-1"
-          aria-label="Career snapshot"
-        >
-          <div className="card-top">
-            <div className="terminal-dots">
-              <span className="dot red" />
-              <span className="dot yellow" />
-              <span className="dot green" />
-            </div>
-            <span className="mono card-filename">career_signal.json</span>
-            <span className="card-status-badge">Live</span>
-          </div>
-
-          <div className="terminal-body">
-            <div className="terminal-line">
-              <span className="line-num">01</span>
-              <span className="prop">role:</span> <b>Graduate Trainee Engineer</b>
-            </div>
-            <div className="terminal-line">
-              <span className="line-num">02</span>
-              <span className="prop">company:</span> <b>Cubastion Consulting</b>
-            </div>
-            <div className="terminal-line">
-              <span className="line-num">03</span>
-              <span className="prop">focus:</span> <b>Oracle Siebel CRM + Full Stack</b>
-            </div>
-            <div className="terminal-line">
-              <span className="line-num">04</span>
-              <span className="prop">education:</span> <b>B.Tech CSE (Jul &apos;26) + IIT Madras B.S.</b>
-            </div>
-            <div className="terminal-line">
-              <span className="line-num">05</span>
-              <span className="prop">location:</span> <b>Punjab, India</b>
-            </div>
-          </div>
-
-          <div className="signal-stats">
-            <div className="stat-box">
-              <strong>
-                <CountUp target={80} suffix="+" />
-              </strong>
-              <small>production tickets resolved</small>
-            </div>
-            <div className="stat-box">
-              <strong>
-                <CountUp target={400} suffix="+" />
-              </strong>
-              <small>coding problems solved</small>
-            </div>
-            <div className="stat-box">
-              <strong>
-                <CountUp target={1171} suffix="" />
-              </strong>
-              <small>Codeforces rating</small>
-            </div>
-          </div>
-        </div>
+        ))}
       </div>
-
-      <div className="hero-ticker" aria-hidden="true">
-        <div className="ticker-track">
-          <span>ORACLE SIEBEL CRM <b>✦</b> ENTERPRISE SYSTEMS <b>✦</b> DATA ANALYTICS <b>✦</b> FULL STACK ENGINEERING <b>✦</b> COMPETITIVE PROGRAMMING <b>✦</b> IIT MADRAS DATA SCIENCE <b>✦</b> ORACLE SIEBEL CRM <b>✦</b> ENTERPRISE SYSTEMS <b>✦</b> DATA ANALYTICS <b>✦</b> FULL STACK ENGINEERING <b>✦</b> COMPETITIVE PROGRAMMING <b>✦</b> IIT MADRAS DATA SCIENCE <b>✦</b></span>
-        </div>
-      </div>
-
-      <a className="scroll-cue mono" href="#about" aria-label="Scroll to about section">
-        SCROLL TO EXPLORE <span className="cue-arrow">↓</span>
-      </a>
-    </section>
+    </div>
   )
 }

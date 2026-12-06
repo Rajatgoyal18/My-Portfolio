@@ -3,16 +3,43 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Rajat Goyal - software engineering, data, and analytical problem-solving." />
-    <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#090d16" />
-    <title>Rajat Goyal | Software, Data & Problem Solving</title>
+    <title>Rajat Goyal · Software, Data &amp; Enterprise Systems</title>
+    <meta name="description" content="Rajat Goyal: Graduate Trainee Engineer working on Oracle Siebel CRM, full-stack apps and data analytics." />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="canonical" href="https://my-portfolio-rajat-goyal.vercel.app/" />
+    <meta name="theme-color" content="#141312" />
+
+    <!-- Link previews (LinkedIn, WhatsApp, Slack, X). Image URLs must be absolute. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Rajat Goyal" />
+    <meta property="og:url" content="https://my-portfolio-rajat-goyal.vercel.app/" />
+    <meta property="og:title" content="Rajat Goyal · Software, Data &amp; Enterprise Systems" />
+    <meta property="og:description" content="Graduate Trainee Engineer at Cubastion Consulting: 200+ production tickets on Oracle Siebel CRM, full-stack apps and data analytics." />
+    <meta property="og:image" content="https://my-portfolio-rajat-goyal.vercel.app/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Rajat Goyal, software that ships. 200+ production tickets resolved." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Rajat Goyal · Software, Data &amp; Enterprise Systems" />
+    <meta name="twitter:description" content="Graduate Trainee Engineer at Cubastion Consulting: 200+ production tickets on Oracle Siebel CRM, full-stack apps and data analytics." />
+    <meta name="twitter:image" content="https://my-portfolio-rajat-goyal.vercel.app/og.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@300;400;500;600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
     <script>
-      (function() {
-        const saved = localStorage.getItem('portfolio-theme');
-        const theme = saved || (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
-        document.documentElement.dataset.theme = theme;
-        document.documentElement.style.colorScheme = theme;
+      // Apply saved theme and palette before first paint so nothing flickers.
+      // data-theme-mode = the visitor's choice, data-theme = what is shown.
+      (function () {
+        var PALETTES = ['studio', 'eucalyptus', 'emerald', 'midnight', 'crimson', 'ocean'];
+        function load(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+        var root = document.documentElement;
+        var p = load('portfolio-palette');
+        var mode = load('portfolio-theme-mode');
+        if (['light', 'dark', 'system'].indexOf(mode) < 0) mode = 'dark';
+        var dark = mode === 'dark' || (mode === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        root.setAttribute('data-palette', PALETTES.indexOf(p) >= 0 ? p : 'studio');
+        root.setAttribute('data-theme-mode', mode);
+        root.setAttribute('data-theme', dark ? 'dark' : 'light');
       })();
     </script>
   </head>

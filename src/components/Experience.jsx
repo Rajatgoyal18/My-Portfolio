@@ -1,104 +1,85 @@
-import './Experience.css'
+import Icon from './Icon'
+import { LINKS } from '../links'
+import { ticketCount } from '../achievements'
 
 const roles = [
   {
-    time: 'Jul 2026 - Present',
-    status: 'Current Role',
+    year: '2026',
+    span: 'Jul – Present',
+    status: 'Current',
     role: 'Graduate Trainee Engineer',
     company: 'Cubastion Consulting',
     detail:
-      'Engineered enterprise workflows and managed production maintenance for Oracle Siebel CRM in a high-availability client environment. Spearheaded root-cause analysis for live incidents, resolved 80+ production tickets, validated integration touchpoints, and supported mission-critical deployments.',
-    metrics: [
-      '80+ Production Tickets',
-      '10+ Change Requests',
-      'Oracle Siebel CRM',
-      'Integration Log Diagnostics',
-      'JIRA & ServiceNow',
-      'Enterprise Deployment',
-    ],
+      'Production maintenance and enterprise workflows on Oracle Siebel CRM for a high-availability client. Root-cause analysis on live incidents, {tickets} production tickets resolved, integration touchpoints validated and releases supported.',
+    tags: ['{tickets} production tickets', '10+ change requests', 'Oracle Siebel CRM', 'Integration logs', 'JIRA & ServiceNow'],
   },
   {
-    time: 'Jan 2026 - Jun 2026',
+    year: '2026',
+    span: 'Jan – Jun',
     status: 'Internship',
     role: 'Technical Intern',
     company: 'Cubastion Consulting',
     detail:
-      'Fast-tracked directly to client production support following high-score technical training. Mastered enterprise CRM architecture, relational schema mapping, API integration logs, and corporate release cycles.',
-    metrics: [
-      'CRM Architecture',
-      'API & Log Analysis',
-      'Enterprise Support Workflows',
-      'Client Integration Testing',
-    ],
+      'Moved straight to client production support after a high-scoring technical training. Learned enterprise CRM architecture, schema mapping, API and integration logs, and corporate release cycles.',
+    tags: ['CRM architecture', 'API & log analysis', 'Support workflows', 'Integration testing'],
   },
   {
-    time: 'May 2024 - Jul 2024',
+    year: '2024',
+    span: 'May – Jul',
     status: 'Training',
     role: 'Full-Stack Web Development Trainee',
     company: 'Grazitti Interactive',
     detail:
-      'Engineered backend business logic, database relationships, and front-end user flows for a scalable grocery-store application during intensive software training.',
-    metrics: [
-      'Python & Flask',
-      'MySQL & MongoDB',
-      'REST APIs',
-      'User Authentication',
-    ],
+      'Built the backend logic, database relationships and front-end flows of a grocery-store application during an intensive software training.',
+    tags: ['Python & Flask', 'MySQL & MongoDB', 'REST APIs', 'Authentication'],
   },
 ]
 
-export default function Experience() {
+export default function Experience({ stats }) {
+  // {tickets} in the copy becomes the live count from Achievements (200+ until it answers)
+  const t = ticketCount(stats)
+  const live = (text) => text.replace('{tickets}', `${t.n}${t.suffix}`)
   return (
-    <section id="experience" className="experience section">
-      <div className="container">
-        <div className="experience-header reveal">
-          <p className="eyebrow">02 / Experience</p>
-          <h2 className="section-heading">
-            Battle-tested in real-world, high-stakes production systems.
+    <section className="section" id="experience">
+      <div className="section-head reveal">
+        <div>
+          <span className="kicker">02 / Experience</span>
+          <h2 className="display">
+            Where <span className="serif">I&apos;ve</span> <span className="script">worked</span>
           </h2>
-          <p className="section-intro">
-            From enterprise CRM maintenance and client integrations to full-stack engineering and agile deployment.
-          </p>
         </div>
-
-        <div className="timeline-container">
-          <div className="timeline-line" aria-hidden="true" />
-          
-          <div className="timeline-items">
-            {roles.map((item, index) => (
-              <article
-                className={`role-card reveal delay-${index + 1}`}
-                key={item.role + item.company}
-              >
-                <div className="role-node" aria-hidden="true">
-                  <span className={`node-dot ${index === 0 ? 'is-active' : ''}`} />
-                </div>
-
-                <div className="role-card-inner spotlight-card">
-                  <div className="role-top">
-                    <span className="role-time mono">{item.time}</span>
-                    <span className={`role-badge ${index === 0 ? 'badge-active' : ''}`}>
-                      {item.status}
-                    </span>
-                  </div>
-
-                  <h3 className="role-title">{item.role}</h3>
-                  <p className="company">{item.company}</p>
-                  <p className="role-detail">{item.detail}</p>
-
-                  <div className="role-metrics">
-                    {item.metrics.map((metric) => (
-                      <span key={metric} className="metric-chip">
-                        {metric}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              </article>
-            ))}
-          </div>
-        </div>
+        <p>From enterprise CRM support and client integrations to full-stack engineering.</p>
       </div>
+
+      <div className="card items-card reveal d1">
+        {roles.map((r) => (
+          <article className="item" key={r.role + r.company}>
+            <div className="date">
+              <b>{r.year}</b>
+              <span>{r.span}</span>
+            </div>
+            <div>
+              <div className="meta">
+                <span className={`badge ${r.status === 'Current' ? 'now' : ''}`}>{r.status}</span>
+              </div>
+              <h3>{r.role}</h3>
+              <p className="org">{r.company}</p>
+              <p className="contrib">{live(r.detail)}</p>
+              <div className="tags">
+                {r.tags.map((tag) => <span className="tag" key={tag}>{live(tag)}</span>)}
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+
+      {LINKS.achievements && (
+        <div className="more reveal">
+          <a className="btn ink" href={LINKS.achievements} target="_blank" rel="noreferrer">
+            See every ticket on my Achievements site <Icon name="arrow" />
+          </a>
+        </div>
+      )}
     </section>
   )
 }
