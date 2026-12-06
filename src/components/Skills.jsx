@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
-import { TOOL_TAGS } from '../achievements'
+import { TOOL_TAGS, WORK } from '../work'
 
 // Each skill lists where it was actually used; the ranking is that count plus
-// the tickets tagged with it on the Achievements site. No self-ratings.
+// the work tickets tagged with it (src/work.js). No self-ratings.
 const skills = [
-  ['Python', 'Languages', ['Achievements', 'Placement Portal', 'Park Inn 2.0', 'Park Inn', 'T20 Analytics', 'Placement Prediction', 'Grazitti']],
-  ['Flask', 'Frameworks', ['Achievements', 'Placement Portal', 'Park Inn 2.0', 'Park Inn', 'Grazitti']],
+  ['Python', 'Languages', ['Placement Portal', 'Park Inn 2.0', 'Park Inn', 'T20 Analytics', 'Placement Prediction', 'Grazitti']],
+  ['Flask', 'Frameworks', ['Placement Portal', 'Park Inn 2.0', 'Park Inn', 'Grazitti']],
   ['REST APIs', 'Frameworks', ['Placement Portal', 'Park Inn 2.0', 'Grazitti']],
-  ['SQL', 'Languages', ['Achievements', 'Placement Portal', 'Park Inn 2.0', 'Park Inn', 'Grazitti']],
+  ['SQL', 'Languages', ['Placement Portal', 'Park Inn 2.0', 'Park Inn', 'Grazitti']],
   ['JavaScript', 'Languages', ['Goyal Garments', 'Placement Portal', 'Park Inn 2.0', 'This portfolio']],
   ['Vue 3 / React', 'Frameworks', ['Goyal Garments', 'Placement Portal', 'Park Inn 2.0', 'This portfolio']],
   ['Oracle Siebel CRM', 'Enterprise', ['Cubastion (trainee)', 'Cubastion (intern)']],
@@ -22,10 +22,10 @@ const skills = [
 const WORK_ONLY_GROUP = { Excel: 'Tools', Postman: 'Tools' }
 const groups = ['Languages', 'Frameworks', 'Data', 'Enterprise', 'Tools', 'All']
 
-// Merge project/role usage with ticket tags from the Achievements site
-function buildRows(stats) {
+// Merge project/role usage with the ticket tags
+function buildRows() {
   const tickets = new Map()
-  for (const { name, count } of stats?.skills || []) {
+  for (const [name, count] of WORK.tags) {
     const skill = TOOL_TAGS[name.toLowerCase()]
     if (skill) tickets.set(skill, (tickets.get(skill) || 0) + count)
   }
@@ -41,8 +41,11 @@ function buildRows(stats) {
 }
 
 // Non-tool tags (Root Cause Analysis, Data Extraction…): what the ticket work involved
-function practices(stats) {
-  return (stats?.skills || []).filter((s) => !TOOL_TAGS[s.name.toLowerCase()]).slice(0, 12)
+function practices() {
+  return WORK.tags
+    .filter(([name]) => !TOOL_TAGS[name.toLowerCase()])
+    .slice(0, 12)
+    .map(([name, count]) => ({ name, count }))
 }
 
 const domains = [
@@ -53,7 +56,7 @@ const domains = [
   ['Everyday tools', ['Git & GitHub', 'HTML / CSS', 'Jupyter', 'MongoDB', 'Vite']],
 ]
 
-export default function Skills({ stats }) {
+export default function Skills() {
   const [group, setGroup] = useState('Languages')
   const [seen, setSeen] = useState(false)
   const ref = useRef(null)
@@ -70,10 +73,10 @@ export default function Skills({ stats }) {
     return () => observer.disconnect()
   }, [])
 
-  const rows = buildRows(stats)
+  const rows = buildRows()
   const max = rows[0]?.count || 1
   const list = group === 'All' ? rows : rows.filter((r) => r.group === group)
-  const worked = practices(stats)
+  const worked = practices()
 
   return (
     <section className="section" id="skills" ref={ref}>
@@ -92,7 +95,7 @@ export default function Skills({ stats }) {
           <div className="panel-head">
             <div className="panel-title">Most used</div>
             <p className="panel-sub">
-              Projects and roles each one shows up in{stats ? ', plus work tickets tagged with it' : ''}.
+              Projects and roles each one shows up in, plus work tickets tagged with it.
             </p>
           </div>
           <div className="seg" role="group" aria-label="Filter skills">

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import Icon from './Icon'
 import { LINKS } from '../links'
-import { ticketCount } from '../achievements'
+import { SHOWN } from '../work'
 
 const words = ['works', 'scales', 'ships', 'lasts']
 const marqueeSkills = [
@@ -40,8 +40,7 @@ function CountUp({ target, suffix = '', duration = 1400 }) {
   return <span ref={ref}>{value}{suffix}</span>
 }
 
-export default function Hero({ stats }) {
-  const tickets = ticketCount(stats)
+export default function Hero() {
   const [index, setIndex] = useState(0)
 
   useEffect(() => {
@@ -74,15 +73,13 @@ export default function Hero({ stats }) {
       </div>
 
       <div className="collage rise rise-2" aria-label="Career snapshot">
-        <a className="tile big" {...(LINKS.achievements
-          ? { href: LINKS.achievements, target: '_blank', rel: 'noreferrer', title: 'See every ticket on the Achievements site' }
-          : { href: '#experience' })}>
+        <a className="tile big" href="#overview">
           <span className="scribble">and counting</span>
-          <span className="n"><CountUp target={tickets.n} suffix={tickets.suffix} /></span>
-          <span className="l">production tickets resolved on Oracle Siebel CRM{LINKS.achievements && ' · see them all ↗'}</span>
+          <span className="n"><CountUp target={SHOWN.tickets} suffix="+" /></span>
+          <span className="l">production tickets resolved on Oracle Siebel CRM</span>
         </a>
         <a className="tile" href="#contact" title="Profiles are listed under Contact">
-          <span className="n"><CountUp target={400} suffix="+" /></span>
+          <span className="n"><CountUp target={SHOWN.problems} suffix="+" /></span>
           <span className="l">problems solved across LeetCode, Codeforces &amp; more</span>
         </a>
         <a className="tile" href={LINKS.codeforces} target="_blank" rel="noreferrer" title="Codeforces profile">

@@ -68,11 +68,6 @@ export default function Navbar({ themeMode, onCycleTheme, palette, onPalette }) 
             )
           })}
           {/* buttons from the nav bar, shown inside the menu on small screens */}
-          {LINKS.achievements && (
-            <a className="menu-only" href={LINKS.achievements} target="_blank" rel="noreferrer">
-              Achievements ↗
-            </a>
-          )}
           <a className="menu-only" href={LINKS.resume} target="_blank" rel="noreferrer">Resume ↗</a>
         </nav>
 
@@ -129,11 +124,6 @@ export default function Navbar({ themeMode, onCycleTheme, palette, onPalette }) 
             <Icon name={open ? 'close' : 'menu'} />
           </button>
 
-          {LINKS.achievements && (
-            <a className="btn ghost nav-resume" href={LINKS.achievements} target="_blank" rel="noreferrer">
-              Achievements
-            </a>
-          )}
           <a className="btn ink nav-resume" href={LINKS.resume} target="_blank" rel="noreferrer">
             Resume
           </a>

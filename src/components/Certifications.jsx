@@ -1,5 +1,12 @@
 import Icon from './Icon'
-import { useCredentials } from '../achievements'
+import { CREDENTIALS } from '../work'
+
+// "Sep 2024" -> ["2024", "Sep"], "2022" -> ["2022", ""]
+function splitDate(issued) {
+  if (!issued) return ['—', '']
+  const parts = issued.split(' ')
+  return parts.length > 1 ? [parts[1], parts[0]] : [parts[0], '']
+}
 
 function Verify({ url }) {
   if (!url) return null
@@ -11,7 +18,7 @@ function Verify({ url }) {
 }
 
 export default function Certifications() {
-  const { certifications, activities } = useCredentials()
+  const { certifications, activities } = CREDENTIALS
   return (
     <section className="section" id="certifications">
       <div className="section-head reveal">
@@ -47,8 +54,8 @@ export default function Certifications() {
             {activities.map((a) => (
               <article className="item" key={a.title}>
                 <div className="date">
-                  <b>{a.issued ? a.issued.slice(-4) : '—'}</b>
-                  <span>{a.issued ? a.issued.slice(0, 3) : ''}</span>
+                  <b>{splitDate(a.issued)[0]}</b>
+                  <span>{splitDate(a.issued)[1]}</span>
                 </div>
                 <div>
                   <h3>{a.title}</h3>

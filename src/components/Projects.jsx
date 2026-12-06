@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import Icon from './Icon'
-import { LINKS } from '../links'
 
 const projects = [
   {
@@ -16,20 +15,6 @@ const projects = [
     ],
     code: 'https://github.com/Rajatgoyal18/My-Shop',
     live: 'https://goyal-garments.vercel.app',
-  },
-  {
-    kind: 'Full stack',
-    title: 'Achievements',
-    stack: 'Python · Flask · SQLAlchemy · Postgres',
-    description:
-      'A public, read-only record of my production work: every ticket month by month, a skills ranking and my certifications, with a single admin who edits and sees private ticket detail.',
-    outcomes: [
-      'Public view with single-admin editing',
-      'Private ticket data never rendered to visitors',
-      "JSON API behind this portfolio's live numbers",
-    ],
-    code: '', // add the repo URL once it is on GitHub
-    live: LINKS.achievements,
   },
   {
     kind: 'Full stack',

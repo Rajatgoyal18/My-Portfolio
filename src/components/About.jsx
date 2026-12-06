@@ -1,8 +1,8 @@
-import { ticketCount } from '../achievements'
+import { FIGURES, SHOWN, WORK } from '../work'
 
 const highlights = [
   {
-    stat: 'tickets', // filled in from live data
+    stat: `${SHOWN.tickets}+`,
     label: 'tickets, live in production',
     title: 'Enterprise CRM at Cubastion Consulting',
     body: (
@@ -26,8 +26,8 @@ const highlights = [
     tags: ['B.Tech CSE', 'IIT Madras', 'Data science'],
   },
   {
-    stat: '7',
-    label: 'projects built, 1 live',
+    stat: `${SHOWN.projects}+`,
+    label: 'projects built',
     title: 'Full stack and analytics',
     body: (
       <>
@@ -38,7 +38,7 @@ const highlights = [
     tags: ['Vue / React', 'Flask', 'Power BI'],
   },
   {
-    stat: '400+',
+    stat: `${SHOWN.problems}+`,
     label: 'problems solved, all platforms',
     title: 'Competitive programming',
     body: (
@@ -51,37 +51,10 @@ const highlights = [
   },
 ]
 
-const STATIC_FIGURES = [
-  ['200+', 'Tickets', 'delivered in a live client system'],
-  ['100+', 'Incidents', 'resolved in production'],
-  ['100+', 'Service requests', '(RITMs) fulfilled'],
-  ['7', 'Projects', 'built, one live in production'],
-]
-const TYPE_TEXT = {
-  incident: ['Incidents', 'resolved in production'],
-  ritm: ['Service requests', '(RITMs) fulfilled'],
-  jira: ['Jira tickets', 'delivered'],
-  poc: ['POCs', 'built and demoed'],
-  misc: ['Other tasks', 'handled'],
-}
+const monthName = (ym) =>
+  new Date(`${ym}-01T00:00:00`).toLocaleString('en', { month: 'short', year: 'numeric' })
 
-// Live figures from the Achievements site, or the static ones while it is unavailable
-function getFigures(stats) {
-  if (!stats) return STATIC_FIGURES
-  const types = Object.entries(stats.per_type)
-    .sort((a, b) => b[1].count - a[1].count)
-    .slice(0, 2)
-    .map(([key, t]) => [String(t.count), ...(TYPE_TEXT[key] || [t.label, ''])])
-  return [
-    [String(stats.total), 'Tickets', 'delivered in a live client system'],
-    ...types,
-    [String(stats.months_active), 'Months', 'of steady production work'],
-  ].slice(0, 4)
-}
-
-export default function About({ stats }) {
-  const tickets = ticketCount(stats)
-  const figures = getFigures(stats)
+export default function About() {
   return (
     <>
       <section className="section" id="about">
@@ -104,7 +77,7 @@ export default function About({ stats }) {
               <span className="idx">
                 {String(i + 1).padStart(2, '0')} / {String(highlights.length).padStart(2, '0')}
               </span>
-              <div className="stat">{h.stat === 'tickets' ? `${tickets.n}${tickets.suffix}` : h.stat}</div>
+              <div className="stat">{h.stat}</div>
               <div className="stat-label">{h.label}</div>
               <h3>{h.title}</h3>
               <p>{h.body}</p>
@@ -116,13 +89,21 @@ export default function About({ stats }) {
         </div>
       </section>
 
-      <section className="figures reveal" aria-label="By the numbers">
-        {figures.map(([n, bold, rest]) => (
-          <div className="figure" key={bold}>
-            <div className="n">{n}</div>
-            <div className="l"><b>{bold}</b> {rest}</div>
-          </div>
-        ))}
+      <section className="overview reveal" id="overview" aria-labelledby="overview-title">
+        <div className="overview-head">
+          <span className="kicker" id="overview-title">Work overview</span>
+          <span className="muted">
+            Cubastion Consulting · {monthName(WORK.first_month)} – {monthName(WORK.last_month)}
+          </span>
+        </div>
+        <div className="figures">
+          {FIGURES.map(([n, bold, rest]) => (
+            <div className="figure" key={bold}>
+              <div className="n">{n}</div>
+              <div className="l"><b>{bold}</b> {rest}</div>
+            </div>
+          ))}
+        </div>
       </section>
     </>
   )

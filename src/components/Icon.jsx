@@ -1,4 +1,4 @@
-// Inline stroke icons, same set and sizing (.i) as the Achievements site.
+// Inline stroke icons, sized by .i in styles.css.
 const paths = {
   arrow: <path d="M5 12h14M13 6l6 6-6 6" />,
   out: <path d="M7 17 17 7M8 7h9v9" />,

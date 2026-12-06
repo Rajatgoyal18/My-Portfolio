@@ -6,16 +6,16 @@ My personal portfolio: enterprise CRM work, full-stack projects and data analyti
 
 ![Preview](public/og.png)
 
-Built with React 18 and Vite. The design matches my Achievements site (a ticket-by-ticket record of my work), so the two read as one system.
+Built with React 18 and Vite. Everything is static: no backend and no API calls.
 
 ## Features
 
 - **Six colour palettes:** Studio (default), Eucalyptus, Emerald, Midnight, Crimson and Ocean, each in light and dark.
 - **Theme toggle:** cycles light, dark and system. The choice is saved and applied before first paint, so the page never flickers.
-- **Hero tiles:** count-up figures, each linking to its proof: the Achievements site, LeetCode or Codeforces.
-- **Live work numbers:** ticket totals, type split, months active and tool counts come from the Achievements site's `GET /api/summary` (aggregates only, no ticket details). If it can't be reached, the page falls back to static figures.
-- **Skills:** each skill lists where I actually used it (projects, roles and work tickets), ranked by how often it comes up. No self-ratings. Tool tags are mapped in `TOOL_TAGS` in `src/achievements.js`; other tags show as "From the ticket log".
-- **Certifications:** certifications and leadership activities from the Achievements site's `GET /api/credentials`, each verified one linking to the issuer (Credly, HackerRank, DevTown). Edited in the Achievements admin; `FALLBACK_CREDENTIALS` in `src/achievements.js` mirrors it for when the site is unreachable.
+- **Hero tiles:** count-up figures for production tickets, problems solved and Codeforces rating.
+- **Work overview:** tickets delivered, the split by type and months active, from `src/work.js`.
+- **Skills:** each skill lists where I actually used it (projects, roles and work tickets), ranked by how often it comes up. No self-ratings. Ticket tags that are tools are mapped in `TOOL_TAGS` in `src/work.js`; other tags show as "From the ticket log".
+- **Certifications:** certifications and leadership activities, each verified one linking to the issuer (Credly, HackerRank, DevTown).
 - **Projects:** filterable cards. A project with a live demo shows a *Live* badge and links to both the demo and the code.
 - **Contact:** copy-to-clipboard email and all profile links in one list.
 - **Polish:** responsive down to 320px, keyboard focus styles, `prefers-reduced-motion` respected.
@@ -37,22 +37,14 @@ npm run dev        # http://localhost:5173
 | `npm run preview` | Serve the production build      |
 | `npm run lint`    | ESLint                          |
 
-### Environment
-
-Nothing is required. To override a default, copy `.env.example` to `.env.local`:
-
-| Variable                | Purpose                                                                 |
-| ----------------------- | ----------------------------------------------------------------------- |
-| `VITE_ACHIEVEMENTS_URL` | Achievements site used for its buttons and live numbers. Defaults to https://achievements-self.vercel.app; set it empty to hide the buttons and use static figures. |
-
-On Vercel, overrides go under **Project → Settings → Environment Variables**.
+No environment variables are needed.
 
 ## Making changes
 
 | To change…                                  | Edit                                   |
 | ------------------------------------------- | -------------------------------------- |
 | Profile links (LinkedIn, GitHub, LeetCode…) | `src/links.js`                         |
-| Certifications and activities               | Achievements admin (update `FALLBACK_CREDENTIALS` to match) |
+| Work overview, ticket tags, certifications  | `src/work.js`                          |
 | Projects, including live demo URLs          | `projects` in `src/components/Projects.jsx` (`live: ''`) |
 | Skills and where they were used             | `src/components/Skills.jsx`            |
 | Roles and timeline                          | `src/components/Experience.jsx`        |
@@ -72,14 +64,16 @@ On Vercel, overrides go under **Project → Settings → Environment Variables**
     ├── main.jsx
     ├── App.jsx           theme and palette state, scroll progress, reveal-on-scroll
     ├── links.js          every outside link
+    ├── work.js           work numbers, ticket tags, certifications
     ├── styles.css        design tokens (palettes) and all styles
     └── components/
         ├── Navbar.jsx    nav, palette picker, theme toggle, mobile menu
         ├── Hero.jsx      headline, number tiles, skills marquee
-        ├── About.jsx     highlight cards and figures
+        ├── About.jsx     highlight cards and work overview
         ├── Experience.jsx
         ├── Skills.jsx
         ├── Projects.jsx
+        ├── Certifications.jsx
         ├── Contact.jsx
         └── Icon.jsx      inline SVG icons
 ```

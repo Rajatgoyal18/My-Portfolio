@@ -1,4 +1,4 @@
-/* Design system shared with the Achievements site.
+/* Design system.
    Layer 1: light/dark neutrals (data-theme on <html>).
    Layer 2: palette (data-palette on <html>): tint, accent, gradients, glow. */
 :root {
@@ -510,7 +510,7 @@ a.tile:hover { transform: translateY(-3px); border-color: var(--accent); }
 .tag .tag-n { font-weight: 600; color: var(--accent); margin-left: 4px; }
 
 
-/* ---------- certifications (same look as the Achievements site) ---------- */
+/* ---------- certifications ---------- */
 .certs { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; margin-bottom: 40px; }
 .cert { padding: 22px; display: flex; flex-direction: column; gap: 10px; min-height: 170px;
         transition: transform .25s, border-color .25s; }
@@ -526,3 +526,10 @@ a.tile:hover { transform: translateY(-3px); border-color: var(--accent); }
 .verify:hover { color: var(--accent); }
 .verify:hover svg { transform: translate(2px, -2px) rotate(-45deg); }
 .sub-head { font: 300 1.8rem/1 var(--display); text-transform: uppercase; letter-spacing: -.02em; margin-bottom: 14px; }
+
+/* ---------- work overview (figures row with a small header) ---------- */
+.overview { margin-bottom: 120px; }
+.overview-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap;
+                 margin-bottom: 14px; font-size: .86rem; }
+.overview .figures { margin-bottom: 0; }
+@media (max-width: 640px) { .overview { margin-bottom: 80px; } }

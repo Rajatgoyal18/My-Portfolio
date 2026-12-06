@@ -1,6 +1,4 @@
-import Icon from './Icon'
-import { LINKS } from '../links'
-import { ticketCount } from '../achievements'
+import { SHOWN } from '../work'
 
 const roles = [
   {
@@ -35,10 +33,9 @@ const roles = [
   },
 ]
 
-export default function Experience({ stats }) {
-  // {tickets} in the copy becomes the live count from Achievements (200+ until it answers)
-  const t = ticketCount(stats)
-  const live = (text) => text.replace('{tickets}', `${t.n}${t.suffix}`)
+export default function Experience() {
+  // {tickets} in the copy becomes the rounded ticket count from src/work.js
+  const live = (text) => text.replace('{tickets}', `${SHOWN.tickets}+`)
   return (
     <section className="section" id="experience">
       <div className="section-head reveal">
@@ -72,14 +69,6 @@ export default function Experience({ stats }) {
           </article>
         ))}
       </div>
-
-      {LINKS.achievements && (
-        <div className="more reveal">
-          <a className="btn ink" href={LINKS.achievements} target="_blank" rel="noreferrer">
-            See every ticket on my Achievements site <Icon name="arrow" />
-          </a>
-        </div>
-      )}
     </section>
   )
 }

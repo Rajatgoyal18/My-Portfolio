@@ -8,7 +8,6 @@ const links = [
   ['GitHub', 'Code and open source', LINKS.github],
   ['LeetCode', 'Problem solving', LINKS.leetcode],
   ['Codeforces', 'Rated 1171', LINKS.codeforces],
-  LINKS.achievements && ['Achievements', 'Every ticket, month by month', LINKS.achievements],
   ['Resume', 'Latest PDF', LINKS.resume],
 ]
   .filter(Boolean)

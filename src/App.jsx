@@ -7,7 +7,6 @@ import Skills from './components/Skills'
 import Projects from './components/Projects'
 import Certifications from './components/Certifications'
 import Contact from './components/Contact'
-import { useAchievements } from './achievements'
 
 const THEME_ORDER = ['light', 'dark', 'system']
 const darkMq = window.matchMedia('(prefers-color-scheme: dark)')
@@ -25,7 +24,6 @@ export default function App() {
     () => document.documentElement.dataset.palette || 'studio'
   )
   const [progress, setProgress] = useState(0)
-  const stats = useAchievements()
 
   useEffect(() => {
     const root = document.documentElement
@@ -85,13 +83,13 @@ export default function App() {
       <Navbar themeMode={themeMode} onCycleTheme={cycleTheme} palette={palette} onPalette={setPalette} />
       <main>
         <div className="wrap">
-          <Hero stats={stats} />
+          <Hero />
         </div>
         <Marquee />
         <div className="wrap">
-          <About stats={stats} />
-          <Experience stats={stats} />
-          <Skills stats={stats} />
+          <About />
+          <Experience />
+          <Skills />
           <Projects />
           <Certifications />
           <Contact />
