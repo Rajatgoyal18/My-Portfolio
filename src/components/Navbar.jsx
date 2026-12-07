@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import Icon from './Icon'
+import { Glyph } from './Brand'
 import { LINKS } from '../links'
 import { circularChange } from '../motion'
 
@@ -12,9 +13,15 @@ const PALETTES = [
   ['crimson', 'Crimson', 'linear-gradient(135deg, #dc2626, #3f0d0d 70%, #d4af37)'],
   ['ocean', 'Ocean', 'linear-gradient(135deg, #22d3ee, #164e63 70%, #d6be8c)'],
 ]
-const THEME_ICON = { light: 'sun', dark: 'moon', system: 'monitor' }
+const SOCIAL = [
+  ['linkedin', 'LinkedIn', LINKS.linkedin],
+  ['github', 'GitHub', LINKS.github],
+  ['leetcode', 'LeetCode', LINKS.leetcode],
+  ['codeforces', 'Codeforces', LINKS.codeforces],
+]
+const MOBILE = '(max-width: 980px)'
 
-export default function Navbar({ themeMode, onCycleTheme, palette, onPalette }) {
+export default function Navbar({ theme, onToggleTheme, palette, onPalette }) {
   const [open, setOpen] = useState(false)
   const [pickerOpen, setPickerOpen] = useState(false)
   const [active, setActive] = useState('')
@@ -22,6 +29,8 @@ export default function Navbar({ themeMode, onCycleTheme, palette, onPalette }) 
   const [pill, setPill] = useState(null)
   const pickerRef = useRef(null)
   const linksRef = useRef(null)
+  const menuRef = useRef(null)
+  const menuBtnRef = useRef(null)
 
   // Sliding pill behind the nav links: follows the hovered link, else the section in view
   const target = hovered || active
@@ -68,93 +77,172 @@ export default function Navbar({ themeMode, onCycleTheme, palette, onPalette }) 
     }
   }, [pickerOpen])
 
-  return (
-    <header className="nav">
-      <div className="wrap">
-        <a className="brand" href="#top" onClick={() => setOpen(false)}>
-          <span>Rajat Goyal</span>
-          <small>Portfolio ™</small>
-        </a>
+  // Mobile menu: lock page scroll, close on Escape or when the screen grows past
+  // the mobile breakpoint, and move focus into the menu and back out again.
+  useEffect(() => {
+    if (!open) return
+    const root = document.documentElement
+    root.classList.add('menu-open')
+    const mq = window.matchMedia(MOBILE)
+    const onKey = (e) => e.key === 'Escape' && setOpen(false)
+    const onResize = () => !mq.matches && setOpen(false)
+    document.addEventListener('keydown', onKey)
+    mq.addEventListener('change', onResize)
+    const focusTimer = setTimeout(() => menuRef.current?.querySelector('a')?.focus({ preventScroll: true }), 300)
+    const button = menuBtnRef.current
+    return () => {
+      root.classList.remove('menu-open')
+      document.removeEventListener('keydown', onKey)
+      mq.removeEventListener('change', onResize)
+      clearTimeout(focusTimer)
+      button?.focus({ preventScroll: true })
+    }
+  }, [open])
 
-        <nav className={`nav-links ${open ? 'open' : ''}`} aria-label="Main" ref={linksRef}
-             onMouseLeave={() => setHovered('')}>
-          {pill && (
-            <span className="nav-pill" aria-hidden="true"
-                  style={{ transform: `translateX(${pill.left}px)`, width: pill.width, opacity: pill.on ? 1 : 0 }} />
-          )}
-          {links.map((link) => {
+  const choosePalette = (key, origin) => circularChange(() => onPalette(key), origin)
+  const close = () => setOpen(false)
+  const next = theme === 'dark' ? 'light' : 'dark'
+
+  return (
+    <>
+      <header className={`nav ${open ? 'menu-is-open' : ''}`}>
+        <div className="wrap">
+          <a className="brand" href="#top" onClick={close}>
+            <span>Rajat Goyal</span>
+            <small>Portfolio ™</small>
+          </a>
+
+          <nav className="nav-links" aria-label="Main" ref={linksRef} onMouseLeave={() => setHovered('')}>
+            {pill && (
+              <span className="nav-pill" aria-hidden="true"
+                    style={{ transform: `translateX(${pill.left}px)`, width: pill.width, opacity: pill.on ? 1 : 0 }} />
+            )}
+            {links.map((link) => {
+              const id = link.toLowerCase()
+              return (
+                <a key={id} href={`#${id}`} className={active === id ? 'active' : ''}
+                   onMouseEnter={() => setHovered(id)}>
+                  {link}
+                </a>
+              )
+            })}
+          </nav>
+
+          <div className="nav-tools">
+            <div className="palette" ref={pickerRef}>
+              <button
+                className="icon-btn"
+                type="button"
+                title="Colour palette"
+                aria-label="Colour palette"
+                aria-expanded={pickerOpen}
+                onClick={() => setPickerOpen((v) => !v)}
+              >
+                <span className="swatch-now" />
+              </button>
+              {pickerOpen && (
+                <div className="palette-menu">
+                  <div className="menu-label">Colour palette</div>
+                  {PALETTES.map(([key, label, sw]) => (
+                    <button
+                      key={key}
+                      type="button"
+                      className={palette === key ? 'on' : ''}
+                      onClick={() => {
+                        const origin = pickerRef.current?.querySelector('.icon-btn')
+                        setPickerOpen(false)
+                        choosePalette(key, origin)
+                      }}
+                    >
+                      <span className="sw" style={{ '--sw': sw }} />
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* both icons are drawn; CSS turns one into the other */}
+            <button
+              className="icon-btn theme-btn"
+              type="button"
+              onClick={(e) => circularChange(onToggleTheme, e.currentTarget)}
+              title={`Switch to ${next} mode`}
+              aria-label={`Switch to ${next} mode`}
+            >
+              <Icon name="sun" />
+              <Icon name="moon" />
+            </button>
+
+            <button
+              className={`icon-btn menu-btn ${open ? 'is-open' : ''}`}
+              type="button"
+              ref={menuBtnRef}
+              aria-expanded={open}
+              aria-controls="mobile-menu"
+              aria-label={open ? 'Close menu' : 'Open menu'}
+              onClick={() => setOpen((v) => !v)}
+            >
+              <span className="burger" aria-hidden="true"><i /><i /></span>
+            </button>
+
+            <a className="btn ink nav-resume" href={LINKS.resume} target="_blank" rel="noreferrer">
+              Resume
+            </a>
+          </div>
+        </div>
+      </header>
+
+      {/* Mobile menu. Outside <header> on purpose: the header's backdrop-filter
+          would otherwise become the containing block of this fixed panel. */}
+      <div
+        className={`mobile-menu ${open ? 'open' : ''}`}
+        id="mobile-menu"
+        ref={menuRef}
+        aria-hidden={!open}
+        inert={open ? undefined : ''}
+      >
+        <nav className="mm-links" aria-label="Main">
+          {links.map((link, i) => {
             const id = link.toLowerCase()
             return (
               <a key={id} href={`#${id}`} className={active === id ? 'active' : ''}
-                 onMouseEnter={() => setHovered(id)} onClick={() => setOpen(false)}>
-                {link}
+                 style={{ '--i': i }} onClick={close}>
+                <span className="mm-num">{String(i + 1).padStart(2, '0')}</span>
+                <span className="mm-label">{link}</span>
+                <Icon name="arrow" />
               </a>
             )
           })}
-          {/* buttons from the nav bar, shown inside the menu on small screens */}
-          <a className="menu-only" href={LINKS.resume} target="_blank" rel="noreferrer">Resume ↗</a>
         </nav>
 
-        <div className="nav-tools">
-          <div className="palette" ref={pickerRef}>
-            <button
-              className="icon-btn"
-              type="button"
-              title="Colour palette"
-              aria-label="Colour palette"
-              aria-expanded={pickerOpen}
-              onClick={() => setPickerOpen((v) => !v)}
-            >
-              <span className="swatch-now" />
-            </button>
-            {pickerOpen && (
-              <div className="palette-menu">
-                <div className="menu-label">Colour palette</div>
-                {PALETTES.map(([key, label, sw]) => (
-                  <button
-                    key={key}
-                    type="button"
-                    className={palette === key ? 'on' : ''}
-                    onClick={() => {
-                      const origin = pickerRef.current?.querySelector('.icon-btn')
-                      setPickerOpen(false)
-                      circularChange(() => onPalette(key), origin)
-                    }}
-                  >
-                    <span className="sw" style={{ '--sw': sw }} />
-                    {label}
-                  </button>
-                ))}
-              </div>
-            )}
+        <div className="mm-foot" style={{ '--i': links.length }}>
+          <div className="mm-row">
+            <span className="mm-cap">Palette</span>
+            <div className="mm-swatches">
+              {PALETTES.map(([key, label, sw]) => (
+                <button key={key} type="button" className={palette === key ? 'on' : ''}
+                        style={{ '--sw': sw }} aria-label={`${label} palette`} aria-pressed={palette === key}
+                        onClick={(e) => choosePalette(key, e.currentTarget)} />
+              ))}
+            </div>
           </div>
-
-          <button
-            className="icon-btn"
-            type="button"
-            onClick={(e) => circularChange(onCycleTheme, e.currentTarget)}
-            title={`Theme: ${themeMode} (click to change)`}
-            aria-label={`Theme: ${themeMode}. Change theme`}
-          >
-            <Icon name={THEME_ICON[themeMode]} />
-          </button>
-
-          <button
-            className="icon-btn menu-btn"
-            type="button"
-            aria-expanded={open}
-            aria-label="Toggle navigation menu"
-            onClick={() => setOpen((v) => !v)}
-          >
-            <Icon name={open ? 'close' : 'menu'} />
-          </button>
-
-          <a className="btn ink nav-resume" href={LINKS.resume} target="_blank" rel="noreferrer">
-            Resume
-          </a>
+          <div className="mm-row">
+            <span className="mm-cap">Find me</span>
+            <div className="mm-social">
+              {SOCIAL.map(([mark, label, href]) => (
+                <a key={mark} href={href} target="_blank" rel="noreferrer" aria-label={label}>
+                  <Glyph name={mark} />
+                </a>
+              ))}
+            </div>
+          </div>
+          <div className="mm-actions">
+            <a className="btn" href={`mailto:${LINKS.email}`} onClick={close}><Icon name="mail" />Say hello</a>
+            <a className="btn ghost" href={LINKS.resume} target="_blank" rel="noreferrer">Resume <Icon name="out" /></a>
+          </div>
         </div>
       </div>
-    </header>
+    </>
   )
 }
-

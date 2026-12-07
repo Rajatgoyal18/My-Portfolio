@@ -9,8 +9,6 @@ import Projects from './components/Projects'
 import Certifications from './components/Certifications'
 import Contact from './components/Contact'
 
-const THEME_ORDER = ['light', 'dark', 'system']
-const darkMq = window.matchMedia('(prefers-color-scheme: dark)')
 
 function save(key, value) {
   try { localStorage.setItem(key, value) } catch { /* private mode */ }
@@ -18,8 +16,8 @@ function save(key, value) {
 
 export default function App() {
   // index.html sets these attributes before first paint; start from them so nothing flickers
-  const [themeMode, setThemeMode] = useState(
-    () => document.documentElement.dataset.themeMode || 'dark'
+  const [theme, setTheme] = useState(
+    () => (document.documentElement.dataset.theme === 'light' ? 'light' : 'dark')
   )
   const [palette, setPalette] = useState(
     () => document.documentElement.dataset.palette || 'studio'
@@ -29,17 +27,9 @@ export default function App() {
   // Layout effects, so the attributes are on <html> before the browser paints:
   // the circular theme transition (motion.js) snapshots the page right after this render.
   useLayoutEffect(() => {
-    const root = document.documentElement
-    const resolve = () => {
-      const dark = themeMode === 'dark' || (themeMode === 'system' && darkMq.matches)
-      root.dataset.theme = dark ? 'dark' : 'light'
-    }
-    root.dataset.themeMode = themeMode
-    resolve()
-    save('portfolio-theme-mode', themeMode)
-    darkMq.addEventListener('change', resolve)
-    return () => darkMq.removeEventListener('change', resolve)
-  }, [themeMode])
+    document.documentElement.dataset.theme = theme
+    save('portfolio-theme-mode', theme)
+  }, [theme])
 
   useLayoutEffect(() => {
     document.documentElement.dataset.palette = palette
@@ -86,15 +76,14 @@ export default function App() {
 
   useEffect(() => initMotion(), [])
 
-  const cycleTheme = () =>
-    setThemeMode((cur) => THEME_ORDER[(THEME_ORDER.indexOf(cur) + 1) % THEME_ORDER.length])
+  const toggleTheme = () => setTheme((cur) => (cur === 'dark' ? 'light' : 'dark'))
 
   return (
     <>
       {/* "Back to top" target: the sticky header can't be one, it is always in view */}
       <div id="top" aria-hidden="true" />
       <div className="scroll-progress" ref={progressRef} aria-hidden="true" />
-      <Navbar themeMode={themeMode} onCycleTheme={cycleTheme} palette={palette} onPalette={setPalette} />
+      <Navbar theme={theme} onToggleTheme={toggleTheme} palette={palette} onPalette={setPalette} />
       <main>
         <div className="wrap">
           <Hero />
