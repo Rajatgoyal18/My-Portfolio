@@ -11,7 +11,7 @@ const roles = [
     company: 'Cubastion Consulting',
     detail:
       'Production maintenance and enterprise workflows on Oracle Siebel CRM for a high-availability client. Root-cause analysis on live incidents, {tickets} production tickets resolved, integration touchpoints validated and releases supported.',
-    tags: ['{tickets} production tickets', '10+ change requests', 'Oracle Siebel CRM', 'Integration logs', 'JIRA & ServiceNow'],
+    tags: ['{tickets} production tickets', '40+ change requests', 'Oracle Siebel CRM', 'Integration logs', 'JIRA & ServiceNow'],
   },
   {
     year: '2026',

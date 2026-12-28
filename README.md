@@ -93,4 +93,4 @@ React 18 · Vite 6 · plain CSS with custom properties · ESLint. Fonts: Inter, 
 ## Contact
 
 - Email: rajatg1578@gmail.com
-- [LinkedIn](https://www.linkedin.com/in/rajat-goyal-90013024a/) · [GitHub](https://github.com/Rajatgoyal18) · [LeetCode](https://leetcode.com/u/Rajat_Goyal_/) · [Codeforces](https://codeforces.com/profile/rajatg1578)
+- [LinkedIn](https://www.linkedin.com/in/rajat-goyal-2k26/) · [GitHub](https://github.com/Rajatgoyal18) · [LeetCode](https://leetcode.com/u/Rajat_Goyal_/) · [Codeforces](https://codeforces.com/profile/rajatg1578)

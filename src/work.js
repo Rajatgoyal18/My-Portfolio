@@ -137,12 +137,13 @@ export const CREDENTIALS = {
   ],
   // Newest first. issued can be "Mon YYYY" or just "YYYY".
   activities: [
-    { title: 'Event Director, Zest O Fiesta 2025', issuer: 'Chandigarh Group of Colleges, Landran', issued: '2025', note: 'Led the college fest as event director', verify_url: null },
+    { title: 'Anchor, National Science Day 2025', issuer: 'Chandigarh Group of Colleges', issued: 'Feb 2025', note: 'Hosted the science day events', verify_url: null },
     { title: 'Coordinated the Internal Smart India Hackathon 2024', issuer: 'Chandigarh Group of Colleges', issued: 'Sep 2024', note: 'Appreciated for leadership in organising and running the event', verify_url: null },
     { title: 'Coordinator, Parivartan 2024', issuer: 'Chandigarh Group of Colleges, Landran', issued: '2024', note: 'Coordinated one of the college\x27s major events', verify_url: null },
+    { title: 'Event Director, Zest O Fiesta 2024', issuer: 'Chandigarh Group of Colleges, Landran', issued: '2024', note: 'Led the college fest as event director', verify_url: null },
     { title: 'Coordinated the Internal Smart India Hackathon 2023', issuer: 'Chandigarh Engineering College', issued: '2023', note: 'Appreciated for exceptional contribution', verify_url: null },
     { title: 'Anchor, Teej festival', issuer: 'Chandigarh Group of Colleges, Landran', issued: '2023', note: 'Hosted the celebration for an audience of 1,000+', verify_url: null },
-    { title: 'National Science Day 2023: anchor & coordinator', issuer: 'Chandigarh Group of Colleges', issued: 'Feb 2023', note: 'Anchored and coordinated the science day events', verify_url: null },
+    { title: 'Coordinator, National Science Day 2023', issuer: 'Chandigarh Group of Colleges', issued: 'Feb 2023', note: 'Coordinated the science day events', verify_url: null },
     { title: 'Anchor, Parivartan 2022', issuer: 'Chandigarh Group of Colleges, Landran', issued: '2022', note: 'Hosted a major college event for an audience of 10,000+', verify_url: null },
   ],
 }
