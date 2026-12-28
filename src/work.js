@@ -122,6 +122,7 @@ export const TOOL_TAGS = {
 
 export const CREDENTIALS = {
   certifications: [
+    { title: 'Oracle Siebel CRM Certified Foundations Associate', issuer: 'Oracle', issued: 'Aug 2026', note: 'Verified certification', verify_url: 'https://catalog-education.oracle.com/ords/certview/sharebadge?id=0FE814A791CEE895C65CC46DF181835DDB363BF6C0D95AD49717929CC51B8D4B' },
     { title: 'Diploma in Programming', issuer: 'IIT Madras · BS Degree', issued: 'Sep 2026', note: 'Credit requirements completed, May 2026 term', verify_url: null },
     { title: 'AWS Academy Graduate: Cloud Operations', issuer: 'AWS Academy', issued: 'Dec 2025', note: '40 hours', verify_url: 'https://www.credly.com/go/Y3jpcHox' },
     { title: 'AWS Academy Graduate: Cloud Security Foundations', issuer: 'AWS Academy', issued: 'Dec 2025', note: '20 hours', verify_url: 'https://www.credly.com/go/2BbbCaib' },

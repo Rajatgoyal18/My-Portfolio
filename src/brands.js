@@ -19,6 +19,7 @@ export const ORGS = {
   hackerrank: { name: 'HackerRank', glyph: 'hackerrank' },
   uipath: { name: 'UiPath', glyph: 'uipath' },
   anthropic: { name: 'Anthropic', glyph: 'anthropic' },
+  oracle: { name: 'Oracle', glyph: 'oracle' },
 }
 
 export const GLYPHS = {
@@ -69,6 +70,7 @@ const ORG_MATCH = [
   [/hackerrank/i, 'hackerrank'],
   [/uipath/i, 'uipath'],
   [/anthropic/i, 'anthropic'],
+  [/oracle/i, 'oracle'],
 ]
 export const orgFor = (text = '') => ORG_MATCH.find(([re]) => re.test(text))?.[1]
 
