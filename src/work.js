@@ -10,7 +10,7 @@ export const SHOWN = {
 
 // Work overview row under About
 export const FIGURES = [
-  ['15+', 'Tickets', 'delivered in a live client system'],
+  ['40+', 'Change requests', 'delivered in a live client system'],
   ['115+', 'Incidents', 'resolved in production'],
   ['110+', 'RITMs', 'resolved'],
   ['9', 'Months', 'of steady production work'],
